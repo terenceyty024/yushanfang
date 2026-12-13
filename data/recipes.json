@@ -121,6 +121,20 @@
       "editedAt": "2026-09-25 14:42"
     },
     {
+      "id": "dish_1797150061262",
+      "name": "部队火锅",
+      "category": "signature",
+      "emoji": "🍽️",
+      "photo": "assets/food/部队火锅-1797150093151.jpg",
+      "color": "#c0392b",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": true,
+      "order": 5
+    },
+    {
       "id": "tangcupaigu",
       "name": "糖醋排骨",
       "category": "meat",
@@ -190,18 +204,34 @@
       "editedAt": "2025-05-31 19:15"
     },
     {
-      "id": "dish_1797150061262",
-      "name": "部队火锅",
+      "id": "dish_1797150208066",
+      "name": "新菜品",
       "category": "signature",
       "emoji": "🍽️",
-      "photo": "assets/food/部队火锅-1797150093151.jpg",
+      "photo": "",
       "color": "#c0392b",
       "description": "",
       "ingredients": [],
       "steps": [],
       "tags": [],
+      "recommended": false,
+      "order": 6
+    },
+    {
+      "id": "dish_1797150214066",
+      "name": "清水牛腱子宽面",
+      "category": "signature",
+      "emoji": "🍽️",
+      "photo": "assets/food/清水牛腱子宽面-1797150267478.jpg",
+      "color": "#0056d6",
+      "description": "",
+      "ingredients": [
+        "澳洲牛腱子"
+      ],
+      "steps": [],
+      "tags": [],
       "recommended": true,
-      "order": 5
+      "order": 7
     }
   ]
 }
