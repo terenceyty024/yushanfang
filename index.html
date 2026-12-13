@@ -26,9 +26,8 @@
 
   <div class="notice" id="notice" hidden></div>
 
-  <nav class="category-tabs" id="categoryTabs" aria-label="菜品分类"></nav>
-
   <div class="toolbar">
+    <div class="menu-heading">📜 菜单</div>
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
       <input id="searchInput" type="search" placeholder="搜菜名 / 食材 / 标签" autocomplete="off">
@@ -36,7 +35,10 @@
     <button class="clear-search" id="clearSearch" title="清除搜索" hidden>✕</button>
   </div>
 
-  <main class="menu-grid" id="menuGrid"></main>
+  <div class="menu-layout">
+    <nav class="category-tabs" id="categoryTabs" aria-label="菜品分类"></nav>
+    <main class="menu-list" id="menuGrid"></main>
+  </div>
 
   <div class="empty-state" id="emptyState" hidden>
     <div class="empty-emoji">🍽️</div>
