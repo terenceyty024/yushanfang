@@ -218,6 +218,20 @@
       "order": 2,
       "rating": 0,
       "editedAt": "2025-05-31 19:15"
+    },
+    {
+      "id": "dish_1797152021099",
+      "name": "test",
+      "category": "signature",
+      "emoji": "🍽️",
+      "photo": "assets/food/test-1797152043159.jpg",
+      "color": "#c0392b",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 7
     }
   ]
 }
