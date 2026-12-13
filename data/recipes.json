@@ -106,7 +106,7 @@
     {
       "id": "d7111",
       "name": "牛肝菌黯然销魂炒饭",
-      "category": "signature",
+      "category": "staple",
       "emoji": "🍚",
       "photo": "assets/food/dish-7111.jpg",
       "color": "#C0392B",
@@ -976,6 +976,25 @@
       "photos": [
         "assets/food/dish-7150.jpg"
       ]
+    },
+    {
+      "id": "dish_1797159950724",
+      "name": "清炖牛腱子肉手工拉面",
+      "category": "staple",
+      "emoji": "🍽️",
+      "photo": "assets/food/清炖牛腱子肉手工拉面-1797159981619-1.jpg",
+      "photos": [
+        "assets/food/清炖牛腱子肉手工拉面-1797159981619-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 49,
+      "rating": 0,
+      "editedAt": ""
     }
   ]
 }
