@@ -986,7 +986,7 @@
     },
     {
       "id": "dish_1797160231017",
-      "name": "未命名菜品",
+      "name": "伟大的老公",
       "category": "signature",
       "emoji": "🍽️",
       "photo": "assets/food/老公好帅-1797160285191-1.jpg",
@@ -1002,6 +1002,25 @@
       "tags": [],
       "recommended": false,
       "order": 49,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
+      "id": "dish_1797160439922",
+      "name": "泰式双汁笋壳鱼",
+      "category": "seafood",
+      "emoji": "🍽️",
+      "photo": "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg",
+      "photos": [
+        "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 50,
       "rating": 0,
       "editedAt": ""
     }
