@@ -80,4 +80,7 @@ body { background: #f4f1ec; }
   .admin-main { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
   .recipe-list { max-height: 260px; }
+  .photo-row { flex-direction: column; }
+  .photo-grid { width: 100%; min-width: 0; }
+  .photo-actions { width: 100%; }
 }

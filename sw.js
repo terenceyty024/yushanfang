@@ -1,7 +1,7 @@
 /* 独家御膳房 · Service Worker
  * 应用外壳离线缓存；菜谱数据网络优先，保证更新后可见。
  */
-var CACHE = 'yushanfang-v4';
+var CACHE = 'yushanfang-v5';
 var SHELL = [
   './',
   './index.html',
