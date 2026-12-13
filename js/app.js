@@ -381,7 +381,13 @@
     };
     $('btnLink').onclick = function () { if (!totalQty()) { toast('先点几道菜吧'); return; } showShareLink(); };
     $('btnImage').onclick = function () { if (!totalQty()) { toast('先点几道菜吧'); return; } showShareImage(); };
-    $('adminLink').onclick = function () { location.href = 'admin.html'; };
+    $('adminLink').onclick = function (e) { e.stopPropagation(); location.href = 'admin.html'; };
+    $('heroBanner').addEventListener('click', function () {
+      $('bannerMask').hidden = false; $('bannerViewer').hidden = false;
+    });
+    function closeBanner() { $('bannerMask').hidden = true; $('bannerViewer').hidden = true; }
+    $('bannerMask').onclick = closeBanner;
+    $('bannerViewerClose').onclick = closeBanner;
 
     document.querySelectorAll('.tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
@@ -395,7 +401,8 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('shareModal').hidden) closeShare();
+      if (!$('bannerViewer').hidden) closeBanner();
+      else if (!$('shareModal').hidden) closeShare();
       else if (!$('detailModal').hidden) closeDetail();
       else if (!$('cartDrawer').hidden) closeDrawer();
     });
