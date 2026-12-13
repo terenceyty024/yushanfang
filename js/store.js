@@ -1,0 +1,168 @@
+/* 独家御膳房 · 数据层
+ * 读取 data/recipes.json；网络不可用时回退本地缓存或内置样例。
+ * 所有路径均为相对路径，兼容 GitHub Pages 子目录部署。
+ */
+(function (global) {
+  'use strict';
+
+  var CACHE_KEY = 'yushanfang_data_cache_v1';
+  var DATA_URL = 'data/recipes.json';
+
+  // 内置兜底数据：仅在 file:// 直接打开、无法 fetch 时用于预览
+  var DEFAULT_DATA = {
+    meta: {
+      name: '独家御膳房',
+      slogan: '点一道家常，暖一桌时光',
+      notice: '今日想吃什么，点好了发给掌勺人',
+      owner: '御膳房掌勺人',
+      updatedAt: '2026-12-13'
+    },
+    categories: [
+      { id: 'signature', name: '招牌硬菜', emoji: '🔥', color: '#C0392B', desc: '压轴登场' },
+      { id: 'hot', name: '家常热菜', emoji: '🍳', color: '#D68910', desc: '下饭首选' },
+      { id: 'cold', name: '清爽凉菜', emoji: '🥗', color: '#27AE60', desc: '开胃解腻' },
+      { id: 'soup', name: '汤羹炖品', emoji: '🍲', color: '#8E44AD', desc: '暖胃暖心' },
+      { id: 'staple', name: '主食面点', emoji: '🍚', color: '#2980B9', desc: '填饱肚子' },
+      { id: 'dessert', name: '甜品饮品', emoji: '🍮', color: '#E67E9F', desc: '圆满收尾' }
+    ],
+    recipes: [
+      {
+        id: 'hongshaorou', name: '外婆红烧肉', category: 'signature', emoji: '🥩', photo: '', color: '#C0392B',
+        description: '肥而不腻，入口即化，最像家的味道',
+        ingredients: ['五花肉 500g', '冰糖 25g', '生抽 3勺', '老抽 1勺', '八角 2颗', '姜片 4片'],
+        steps: ['五花肉切块焯水', '炒糖色后下肉翻炒上色', '小火慢炖 60 分钟', '大火收汁'],
+        tags: ['招牌', '微甜'], recommended: true, order: 1
+      },
+      {
+        id: 'zhengliu', name: '清蒸鲈鱼', category: 'signature', emoji: '🐟', photo: '', color: '#16A085',
+        description: '鲜嫩多汁，十分钟搞定的硬菜',
+        ingredients: ['鲈鱼 1条', '姜丝 15g', '葱丝 15g', '蒸鱼豉油 3勺'],
+        steps: ['腌制去腥', '大火蒸 8 分钟', '淋豉油浇热油'],
+        tags: ['招牌', '快手'], recommended: true, order: 2
+      },
+      {
+        id: 'kelejichi', name: '可乐鸡翅', category: 'hot', emoji: '🍗', photo: '', color: '#E67E22',
+        description: '零失败，孩子最爱',
+        ingredients: ['鸡中翅 10只', '可乐 1罐', '生抽 2勺', '姜片 3片'],
+        steps: ['鸡翅焯水', '煎至金黄', '倒可乐焖煮收汁'],
+        tags: ['微甜', '零失败'], recommended: true, order: 1
+      },
+      {
+        id: 'fanqiechadan', name: '番茄炒蛋', category: 'hot', emoji: '🍅', photo: '', color: '#E74C3C',
+        description: '永远吃不腻的家常经典',
+        ingredients: ['番茄 3个', '鸡蛋 4个', '白糖 1勺'],
+        steps: ['鸡蛋炒散', '番茄炒出沙汁', '混合翻炒'],
+        tags: ['快手', '经典'], recommended: false, order: 2
+      },
+      {
+        id: 'yumipaigu', name: '玉米排骨汤', category: 'soup', emoji: '🌽', photo: '', color: '#F39C12',
+        description: '清甜滋润，一锅暖全家',
+        ingredients: ['排骨 500g', '玉米 2根', '胡萝卜 1根', '姜片 3片'],
+        steps: ['排骨焯水', '小火炖 60 分钟', '加盐调味'],
+        tags: ['滋补'], recommended: true, order: 1
+      },
+      {
+        id: 'yangzhiganlu', name: '杨枝甘露', category: 'dessert', emoji: '🥭', photo: '', color: '#E67E9F',
+        description: '港式经典，甜而不腻',
+        ingredients: ['芒果 2个', '西柚 半个', '西米 50g', '椰浆 200ml'],
+        steps: ['西米煮透明', '芒果打泥', '混合冷藏'],
+        tags: ['甜品', '冰爽'], recommended: true, order: 1
+      }
+    ]
+  };
+
+  function normalize(raw) {
+    var src = raw || {};
+    var d = {};
+    d.meta = Object.assign({}, DEFAULT_DATA.meta, src.meta || {});
+    d.categories = Array.isArray(src.categories) ? src.categories.slice() : DEFAULT_DATA.categories.slice();
+    d.recipes = Array.isArray(src.recipes) ? src.recipes.slice() : DEFAULT_DATA.recipes.slice();
+
+    d.recipes.forEach(function (r, i) {
+      r.id = r.id || ('recipe_' + i);
+      r.category = r.category || (d.categories[0] && d.categories[0].id) || '';
+      r.name = r.name || '未命名菜品';
+      r.emoji = r.emoji || '🍽️';
+      r.photo = r.photo || '';
+      r.color = r.color || '#C0392B';
+      r.description = r.description || '';
+      r.tags = Array.isArray(r.tags) ? r.tags : [];
+      r.recommended = !!r.recommended;
+      r.order = typeof r.order === 'number' ? r.order : (i + 1);
+      if (!Array.isArray(r.ingredients)) {
+        r.ingredients = typeof r.ingredients === 'string'
+          ? r.ingredients.split(/[、,，\n]/).map(function (s) { return s.trim(); }).filter(Boolean)
+          : [];
+      }
+      if (!Array.isArray(r.steps)) {
+        r.steps = typeof r.steps === 'string'
+          ? r.steps.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean)
+          : [];
+      }
+    });
+    d.recipes.sort(function (a, b) {
+      var ca = d.categories.findIndex(function (c) { return c.id === a.category; });
+      var cb = d.categories.findIndex(function (c) { return c.id === b.category; });
+      if (ca !== cb) return ca - cb;
+      return a.order - b.order;
+    });
+    return d;
+  }
+
+  var Store = {
+    data: null,
+    loadedFrom: '',
+
+    init: function (forceReload) {
+      var self = this;
+      if (self.data && !forceReload) return Promise.resolve(self.data);
+      return fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (json) {
+          self.data = normalize(json);
+          self.loadedFrom = 'network';
+          self.saveCache(json);
+          return self.data;
+        })
+        .catch(function () {
+          var cached = null;
+          try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+          if (cached && Array.isArray(cached.recipes)) {
+            self.data = normalize(cached);
+            self.loadedFrom = 'cache';
+          } else {
+            self.data = normalize(DEFAULT_DATA);
+            self.loadedFrom = 'builtin';
+          }
+          return self.data;
+        });
+    },
+
+    saveCache: function (data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* 忽略容量超限 */ }
+    },
+    clearCache: function () {
+      try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* noop */ }
+    },
+
+    get meta() { return this.data ? this.data.meta : DEFAULT_DATA.meta; },
+    get categories() { return this.data ? this.data.categories : DEFAULT_DATA.categories; },
+    get recipes() { return this.data ? this.data.recipes : DEFAULT_DATA.recipes; },
+
+    getRecipe: function (id) {
+      return this.recipes.find(function (r) { return r.id === id; }) || null;
+    },
+    getCategory: function (id) {
+      return this.categories.find(function (c) { return c.id === id; }) || null;
+    },
+    photoUrl: function (recipe) {
+      return recipe && recipe.photo ? recipe.photo : null;
+    },
+    defaultData: DEFAULT_DATA
+  };
+
+  global.Store = Store;
+})(window);

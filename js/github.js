@@ -1,0 +1,133 @@
+/* 独家御膳房 · GitHub Contents API 封装
+ * 配置仅保存在本机浏览器 localStorage，不会上传到任何第三方。
+ */
+(function (global) {
+  'use strict';
+
+  var CFG_KEY = 'yushanfang_github_v1';
+  var API = 'https://api.github.com';
+
+  function utf8B64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64Utf8(b64) {
+    var bin = atob(String(b64).replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  var GitHub = {
+    config: null,
+
+    loadConfig: function () {
+      try { this.config = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }
+      catch (e) { this.config = null; }
+      return this.config;
+    },
+    saveConfig: function (cfg) {
+      this.config = cfg;
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    },
+    clearConfig: function () {
+      this.config = null;
+      localStorage.removeItem(CFG_KEY);
+    },
+    isConfigured: function () {
+      var c = this.config;
+      return !!(c && c.owner && c.repo && c.token);
+    },
+
+    _headers: function () {
+      var c = this.config || {};
+      var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+      if (c.token) h['Authorization'] = 'Bearer ' + c.token;
+      return h;
+    },
+
+    request: function (path, options) {
+      var self = this;
+      options = options || {};
+      var url = API + path;
+      if (options.params) {
+        var qs = Object.keys(options.params).map(function (k) {
+          return encodeURIComponent(k) + '=' + encodeURIComponent(options.params[k]);
+        }).join('&');
+        url += (path.indexOf('?') >= 0 ? '&' : '?') + qs;
+      }
+      var init = { method: options.method || 'GET', headers: self._headers() };
+      if (options.body) {
+        init.headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(options.body);
+      }
+      return fetch(url, init).then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
+          if (!res.ok) {
+            var msg = data && data.message ? data.message : ('HTTP ' + res.status);
+            if (res.status === 401) msg = 'Token 无效或已过期（401）';
+            if (res.status === 403) msg = '权限不足或触发频率限制（403）';
+            if (res.status === 404) msg = '仓库不存在，或 Token 没有该仓库权限（404）';
+            return { ok: false, error: msg, status: res.status };
+          }
+          return { ok: true, data: data, status: res.status };
+        });
+      }).catch(function (err) {
+        return { ok: false, error: '网络请求失败：' + (err && err.message ? err.message : err) };
+      });
+    },
+
+    testConnection: function () {
+      var c = this.config || {};
+      return this.request('/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo));
+    },
+
+    getFile: function (path) {
+      var c = this.config || {};
+      return this.request('/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) +
+        '/contents/' + path, { params: { ref: c.branch || 'main' } })
+        .then(function (r) {
+          if (!r.ok) return r;
+          return { ok: true, sha: r.data.sha, text: b64Utf8(r.data.content), data: r.data };
+        });
+    },
+
+    putText: function (path, text, message) {
+      var c = this.config || {};
+      var body = { message: message || 'Update via 独家御膳房', content: utf8B64(text), branch: c.branch || 'main' };
+      return this.request('/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) +
+        '/contents/' + path, { method: 'PUT', body: body });
+    },
+
+    putTextWithSha: function (path, text, message, sha) {
+      var c = this.config || {};
+      var body = { message: message || 'Update via 独家御膳房', content: utf8B64(text), branch: c.branch || 'main' };
+      if (sha) body.sha = sha;
+      return this.request('/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) +
+        '/contents/' + path, { method: 'PUT', body: body });
+    },
+
+    // dataUrl: 'data:image/jpeg;base64,xxxx'
+    putImage: function (path, dataUrl, message) {
+      var c = this.config || {};
+      var content = String(dataUrl).split(',')[1] || '';
+      var body = { message: message || 'Upload image via 独家御膳房', content: content, branch: c.branch || 'main' };
+      return this.request('/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) +
+        '/contents/' + path, { method: 'PUT', body: body });
+    },
+
+    rawUrl: function (path) {
+      var c = this.config || {};
+      return 'https://raw.githubusercontent.com/' + c.owner + '/' + c.repo + '/' + (c.branch || 'main') + '/' + path;
+    },
+
+    pagesUrl: function () {
+      var c = this.config || {};
+      return 'https://' + c.owner + '.github.io/' + c.repo + '/';
+    }
+  };
+
+  global.GitHub = GitHub;
+})(window);

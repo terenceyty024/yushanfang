@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8B1E1E">
+  <meta name="description" content="独家御膳房 · 家庭今日点菜与买菜清单">
+  <title>独家御膳房 · 今日点菜</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">膳</div>
+      <div class="brand-text">
+        <h1 id="shopName">独家御膳房</h1>
+        <p id="shopSlogan">点一道家常，暖一桌时光</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="adminLink" title="菜谱管理" aria-label="菜谱管理">⚙️</button>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <nav class="category-tabs" id="categoryTabs" aria-label="菜品分类"></nav>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="搜菜名 / 食材 / 标签" autocomplete="off">
+    </div>
+    <button class="clear-search" id="clearSearch" title="清除搜索" hidden>✕</button>
+  </div>
+
+  <main class="menu-grid" id="menuGrid"></main>
+
+  <div class="empty-state" id="emptyState" hidden>
+    <div class="empty-emoji">🍽️</div>
+    <p>没有找到匹配的菜</p>
+    <button class="btn btn-ghost" id="emptyReset">看看全部菜</button>
+  </div>
+
+  <footer class="page-foot">
+    <span id="dataSourceTip"></span>
+  </footer>
+
+  <!-- 底部点菜栏 -->
+  <div class="cart-bar" id="cartBar">
+    <button class="cart-main" id="cartToggle">
+      <span class="cart-icon">🧾<span class="cart-badge" id="cartBadge">0</span></span>
+      <span class="cart-info">
+        <strong id="cartSummary">还没点菜</strong>
+        <small id="cartSub">点几道喜欢的菜吧</small>
+      </span>
+      <span class="cart-arrow">▴</span>
+    </button>
+    <button class="btn-clear" id="cartClear" hidden>清空</button>
+  </div>
+
+  <!-- 点菜抽屉 -->
+  <div class="mask" id="drawerMask" hidden></div>
+  <section class="drawer" id="cartDrawer" hidden aria-label="今日点菜清单">
+    <div class="drawer-head">
+      <div>
+        <h2>今日点菜</h2>
+        <p>点好了发给掌勺人去买菜</p>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="cart-list" id="cartList"></div>
+
+      <div class="field">
+        <label for="dinerCount">用餐人数 <span class="field-hint">（可选）</span></label>
+        <input id="dinerCount" type="number" min="1" max="50" placeholder="例如 3">
+      </div>
+
+      <div class="field">
+        <label for="orderNote">给掌勺人的备注 <span class="field-hint">（可选）</span></label>
+        <textarea id="orderNote" rows="2" placeholder="例如：少放辣、不要香菜、六点到家…"></textarea>
+      </div>
+
+      <div class="shopping-box">
+        <div class="shopping-title">🛒 买菜清单 <span id="shoppingCount"></span></div>
+        <div class="shopping-list" id="shoppingList"><p class="muted">点菜后自动生成</p></div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-primary btn-block" id="btnCopy">📋 复制清单 · 发微信</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnLink">🔗 分享链接</button>
+        <button class="btn btn-ghost" id="btnImage">🖼️ 存成图片</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 菜品详情 -->
+  <div class="mask" id="detailMask" hidden></div>
+  <section class="detail-modal" id="detailModal" hidden aria-label="菜品详情"></section>
+
+  <!-- 分享 / 图片弹窗 -->
+  <div class="mask" id="shareMask" hidden></div>
+  <section class="share-modal" id="shareModal" hidden aria-label="分享菜单"></section>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/sw-register.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "独家御膳房 · 今日点菜",
+  "short_name": "御膳房",
+  "description": "家庭菜谱库与今日点菜、买菜清单",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F0",
+  "theme_color": "#8B1E1E",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
