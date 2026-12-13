@@ -16,7 +16,7 @@
     },
     {
       "id": "meat",
-      "name": "要吃肉肉！",
+      "name": "无肉不欢",
       "emoji": "🍖",
       "color": "#D35400",
       "desc": "无肉不欢"
@@ -44,7 +44,7 @@
     },
     {
       "id": "staple",
-      "name": "主食及凉菜",
+      "name": "饱腹主食",
       "emoji": "🍚",
       "color": "#D68910",
       "desc": "填饱肚子"
@@ -55,6 +55,13 @@
       "emoji": "🍷",
       "color": "#E67E9F",
       "desc": "圆满收尾"
+    },
+    {
+      "id": "cat_mxlqig7mjt",
+      "name": "开胃前菜",
+      "emoji": "🍽️",
+      "color": "#8b6fb0",
+      "desc": ""
     }
   ],
   "recipes": [
@@ -686,6 +693,25 @@
       ]
     },
     {
+      "id": "dish_1797157833674",
+      "name": "清炒菜芯",
+      "category": "veggie",
+      "emoji": "🍽️",
+      "photo": "assets/food/清炒菜芯-1797157873926-1.jpg",
+      "photos": [
+        "assets/food/清炒菜芯-1797157873926-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 47,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
       "id": "d7138",
       "name": "清炖羊肉萝卜汤｜汤届白月光",
       "category": "soup",
@@ -779,6 +805,25 @@
       "photos": [
         "assets/food/dish-7142.jpg"
       ]
+    },
+    {
+      "id": "dish_1797157930489",
+      "name": "部队锅",
+      "category": "soup",
+      "emoji": "🍽️",
+      "photo": "assets/food/部队锅-1797157974816-1.jpg",
+      "photos": [
+        "assets/food/部队锅-1797157974816-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 48,
+      "rating": 0,
+      "editedAt": ""
     },
     {
       "id": "d7143",
@@ -931,44 +976,6 @@
       "photos": [
         "assets/food/dish-7150.jpg"
       ]
-    },
-    {
-      "id": "dish_1797157833674",
-      "name": "清炒菜芯",
-      "category": "veggie",
-      "emoji": "🍽️",
-      "photo": "assets/food/清炒菜芯-1797157873926-1.jpg",
-      "photos": [
-        "assets/food/清炒菜芯-1797157873926-1.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 47,
-      "rating": 0,
-      "editedAt": ""
-    },
-    {
-      "id": "dish_1797157930489",
-      "name": "部队锅",
-      "category": "soup",
-      "emoji": "🍽️",
-      "photo": "assets/food/部队锅-1797157974816-1.jpg",
-      "photos": [
-        "assets/food/部队锅-1797157974816-1.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 48,
-      "rating": 0,
-      "editedAt": ""
     }
   ]
 }
