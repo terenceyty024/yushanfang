@@ -1,5 +1,6 @@
 /* 独家御膳房 · 后台管理逻辑
- * 菜品增删改 + 分类改名 + 一菜多图；照片暂存本地，保存时一起提交 GitHub。
+ * 菜品增删改 + 分类管理（新建/改名/删除/菜品迁移） + 一菜多图；
+ * 所有改动先存草稿，点「保存到 GitHub」时统一提交。
  */
 (function () {
   'use strict';
@@ -12,6 +13,8 @@
     data: null,
     current: null,
     search: '',
+    catFilter: '',
+    migrateIndex: -1,
     pendingPhotos: [],
     removedPhotos: [],
     visiblePhotos: []
@@ -28,7 +31,10 @@
   }
   function catName(id) {
     var c = state.data && state.data.categories.find(function (x) { return x.id === id; });
-    return c ? c.name : id;
+    return c ? c.name : '未分类';
+  }
+  function catCount(id) {
+    return state.data.recipes.filter(function (r) { return r.category === id; }).length;
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -110,13 +116,28 @@
     }
   }
 
-  /* ---------- 菜品列表 ---------- */
+  /* ---------- 菜品列表 + 分类筛选 ---------- */
+  function renderCatFilter() {
+    if (state.catFilter && !state.data.categories.some(function (c) { return c.id === state.catFilter; })) {
+      state.catFilter = '';
+    }
+    var html = '<button type="button" class="cat-filter-chip' + (!state.catFilter ? ' active' : '') +
+      '" data-filter="">全部 <span>' + state.data.recipes.length + '</span></button>';
+    state.data.categories.forEach(function (c) {
+      html += '<button type="button" class="cat-filter-chip' + (state.catFilter === c.id ? ' active' : '') +
+        '" data-filter="' + escHtml(c.id) + '">' + escHtml(c.emoji || '') + ' ' + escHtml(c.name) +
+        ' <span>' + catCount(c.id) + '</span></button>';
+    });
+    $('catFilter').innerHTML = html;
+  }
   function renderList() {
     var q = state.search.trim().toLowerCase();
     var list = state.data.recipes.filter(function (r) {
-      return !q || (r.name || '').toLowerCase().indexOf(q) >= 0;
+      var catOk = !state.catFilter || r.category === state.catFilter;
+      var qOk = !q || (r.name || '').toLowerCase().indexOf(q) >= 0;
+      return catOk && qOk;
     });
-    $('recipeCount').textContent = '(' + state.data.recipes.length + ')';
+    $('recipeCount').textContent = '(' + list.length + (list.length !== state.data.recipes.length ? '/' + state.data.recipes.length : '') + ')';
     $('recipeList').innerHTML = list.length ? list.map(function (r) {
       var n = getPhotos(r).length;
       return '<div class="recipe-item' + (state.current && state.current.id === r.id ? ' active' : '') + '" data-id="' + escHtml(r.id) + '">' +
@@ -126,35 +147,75 @@
     }).join('') : '<p class="hint" style="padding:14px">没有匹配的菜</p>';
   }
 
-  /* ---------- 分类改名 ---------- */
+  /* ---------- 分类管理：改名 / 新增 / 删除 / 迁移 ---------- */
   function renderCategoryManager() {
     var box = $('catNameList');
-    if (!state.data.categories.length) { box.innerHTML = '<p class="hint">暂无分类</p>'; return; }
+    if (!state.data.categories.length) { box.innerHTML = '<p class="hint">暂无分类，点下方「新增分类」创建。</p>'; return; }
     box.innerHTML = state.data.categories.map(function (c, i) {
-      return '<div class="cat-row"><span class="cat-emoji">' + escHtml(c.emoji || '🍽️') + '</span>' +
-        '<input type="text" data-cat-index="' + i + '" value="' + escHtml(c.name || '') + '" placeholder="分类名称"></div>';
+      return '<div class="cat-row">' +
+        '<input class="cat-emoji-input" type="text" data-cat-emoji="' + i + '" value="' + escHtml(c.emoji || '') + '" maxlength="4" title="分类图标">' +
+        '<input class="cat-name-input" type="text" data-cat-name="' + i + '" value="' + escHtml(c.name || '') + '" placeholder="分类名称">' +
+        '<span class="cat-count">' + catCount(c.id) + '道</span>' +
+        '<button type="button" class="cat-del" data-cat-del="' + i + '" title="删除分类" aria-label="删除分类">✕</button>' +
+        '</div>';
     }).join('');
   }
-  function saveCategoryNames() {
-    var inputs = $('catNameList').querySelectorAll('input[data-cat-index]');
-    var changed = false;
-    Array.prototype.forEach.call(inputs, function (input) {
-      var i = Number(input.getAttribute('data-cat-index'));
-      var c = state.data.categories[i];
-      if (!c) return;
-      var name = input.value.trim();
-      if (name && name !== c.name) { c.name = name; changed = true; }
-    });
-    if (!changed) { toast('分类名称没有变化'); return; }
-    renderCategoryOptions(); renderList(); saveDraft();
-    toast('分类名已更新，记得点「保存到 GitHub」', 3500);
+  function commitCatChange(msg) {
+    renderCatFilter(); renderCategoryOptions(); renderList(); saveDraft();
+    if (msg) toast(msg + '，记得点「保存到 GitHub」', 3200);
+  }
+  function addCategory() {
+    var id = 'cat_' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    state.data.categories.push({ id: id, name: '新分类', emoji: '🍽️', color: '#8b6fb0', desc: '' });
+    renderCategoryManager(); commitCatChange('已新增分类');
+    var inputs = $('catNameList').querySelectorAll('input[data-cat-name]');
+    if (inputs.length) { var last = inputs[inputs.length - 1]; last.focus(); last.select(); }
+  }
+  function askDeleteCategory(index) {
+    var c = state.data.categories[index];
+    if (!c) return;
+    if (state.data.categories.length <= 1) { toast('至少要保留一个分类', 3500); return; }
+    var n = catCount(c.id);
+    if (!n) {
+      if (!confirm('确定删除空分类「' + c.name + '」？')) return;
+      doDeleteCategory(index, null);
+      return;
+    }
+    var others = state.data.categories.filter(function (x, i) { return i !== index; });
+    state.migrateIndex = index;
+    $('migrateText').textContent = '「' + c.name + '」下还有 ' + n + ' 道菜。请选择转移到哪个分类，然后才会删除它：';
+    $('migrateTarget').innerHTML = others.map(function (x) {
+      return '<option value="' + escHtml(x.id) + '">' + escHtml(x.emoji || '') + ' ' + escHtml(x.name) + '（现有 ' + catCount(x.id) + ' 道）</option>';
+    }).join('');
+    $('catMigrate').hidden = false;
+    $('catMigrate').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function doDeleteCategory(index, targetId) {
+    var c = state.data.categories[index];
+    if (!c) return;
+    if (targetId) {
+      state.data.recipes.forEach(function (r) { if (r.category === c.id) r.category = targetId; });
+    }
+    state.data.categories.splice(index, 1);
+    state.migrateIndex = -1;
+    $('catMigrate').hidden = true;
+    if (state.catFilter === c.id) state.catFilter = '';
+    if (state.current && state.current.category === c.id && !targetId) {
+      state.current.category = (state.data.categories[0] || {}).id || '';
+    }
+    renderCategoryManager();
+    renderCategoryOptions();
+    fillForm();
+    commitCatChange('分类已删除' + (targetId ? '，菜品已转移' : ''));
   }
 
   /* ---------- 表单 ---------- */
   function renderCategoryOptions() {
-    $('fCategory').innerHTML = state.data.categories.map(function (c) {
+    var sel = $('fCategory'), keep = sel.value;
+    sel.innerHTML = state.data.categories.map(function (c) {
       return '<option value="' + escHtml(c.id) + '">' + escHtml(c.emoji || '') + ' ' + escHtml(c.name) + '</option>';
     }).join('');
+    if (keep && state.data.categories.some(function (c) { return c.id === keep; })) sel.value = keep;
   }
   function renderPhotoPreview() {
     var box = $('photoPreview');
@@ -300,7 +361,7 @@
       return GitHub.getFile('data/recipes.json').then(function (r) {
         if (!r.ok && r.status !== 404) throw new Error(r.error);
         return GitHub.putTextWithSha('data/recipes.json', text,
-          '更新菜品：' + (state.current ? state.current.name : 'Yan&Yao Bistro'), r.ok ? r.sha : null);
+          '更新菜品与分类：Yan&Yao Bistro', r.ok ? r.sha : null);
       });
     }).then(function (res) {
       btn.textContent = oldLabel; btn.disabled = false;
@@ -308,7 +369,7 @@
       $('saveTip').textContent = '已提交 · ' + new Date().toLocaleString('zh-CN');
       localStorage.removeItem(DRAFT_KEY);
       Store.saveCache(state.data);
-      renderPhotoPreview(); renderList();
+      renderPhotoPreview(); renderList(); renderCatFilter();
       toast('已保存到 GitHub，网页端刷新后生效');
     }).catch(function (e) {
       btn.textContent = oldLabel; btn.disabled = false;
@@ -331,9 +392,9 @@
   function applyLoaded(json) {
     ensureDataShape(json);
     state.data = json; state.current = null;
-    state.pendingPhotos = []; state.removedPhotos = [];
+    state.pendingPhotos = []; state.removedPhotos = []; state.catFilter = '';
     Store.saveCache(json); localStorage.removeItem(DRAFT_KEY);
-    renderCategoryOptions(); renderCategoryManager(); renderList(); fillForm();
+    renderCategoryOptions(); renderCatFilter(); renderCategoryManager(); renderList(); fillForm();
     toast('已从仓库重新加载');
   }
 
@@ -364,7 +425,17 @@
       GitHub.clearConfig(); renderConfig(); setMsg('配置已清除。');
     };
 
-    $('adminSearch').addEventListener('input', function (e) { state.search = e.target.value; renderList(); });
+    $('adminSearch').addEventListener('input', function (e) {
+      state.search = e.target.value;
+      if (state.search) state.catFilter = '';
+      renderCatFilter(); renderList();
+    });
+    $('catFilter').addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-filter]'); if (!chip) return;
+      state.catFilter = chip.getAttribute('data-filter');
+      state.search = ''; $('adminSearch').value = '';
+      renderCatFilter(); renderList();
+    });
     $('recipeList').addEventListener('click', function (e) {
       var item = e.target.closest('.recipe-item');
       if (item) selectRecipe(item.getAttribute('data-id'));
@@ -373,14 +444,14 @@
       syncFormToData();
       var r = {
         id: 'dish_' + Date.now(), name: '新菜品',
-        category: (state.data.categories[0] || {}).id || 'signature',
+        category: state.catFilter || (state.data.categories[0] || {}).id || 'signature',
         emoji: '🍽️', photo: '', photos: [], color: '#C0392B', description: '',
         ingredients: [], steps: [], tags: [], recommended: false,
         order: state.data.recipes.length + 1, rating: 0, editedAt: ''
       };
       state.data.recipes.push(r);
       state.current = r; state.pendingPhotos = []; state.removedPhotos = [];
-      fillForm(); renderList(); saveDraft();
+      fillForm(); renderList(); renderCatFilter(); saveDraft();
       $('fName').focus(); $('fName').select();
       toast('已新增，填写后点保存到 GitHub');
     };
@@ -388,7 +459,7 @@
       if (!state.current || !confirm('确定删除「' + state.current.name + '」？删除后仍需点保存才会生效。')) return;
       state.data.recipes = state.data.recipes.filter(function (r) { return r.id !== state.current.id; });
       state.current = null; state.pendingPhotos = []; state.removedPhotos = [];
-      fillForm(); renderList(); saveDraft();
+      fillForm(); renderList(); renderCatFilter(); saveDraft();
       toast('已从列表移除，记得点保存');
     };
     ['fName', 'fCategory', 'fDesc'].forEach(function (id) {
@@ -398,12 +469,35 @@
 
     function toggleCategoryManager() {
       renderCategoryManager();
+      $('catMigrate').hidden = true; state.migrateIndex = -1;
       $('catManager').hidden = !$('catManager').hidden;
     }
     $('btnCategory').onclick = toggleCategoryManager;
     $('btnCategory2').onclick = toggleCategoryManager;
-    $('catClose').onclick = function () { $('catManager').hidden = true; };
-    $('catSave').onclick = saveCategoryNames;
+    $('catClose').onclick = function () { $('catManager').hidden = true; $('catMigrate').hidden = true; };
+    $('catNameList').addEventListener('change', function (e) {
+      var t = e.target, i;
+      if ((i = t.getAttribute('data-cat-name')) !== null && i !== undefined) {
+        i = Number(i); var c = state.data.categories[i]; if (!c) return;
+        var name = t.value.trim();
+        if (!name) { t.value = c.name; toast('分类名称不能为空'); return; }
+        c.name = name; commitCatChange('分类名已更新');
+      } else if ((i = t.getAttribute('data-cat-emoji')) !== null && i !== undefined) {
+        i = Number(i); var c2 = state.data.categories[i]; if (!c2) return;
+        c2.emoji = t.value.trim() || '🍽️'; t.value = c2.emoji; commitCatChange('分类图标已更新');
+      }
+    });
+    $('catNameList').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-cat-del]');
+      if (btn) askDeleteCategory(Number(btn.getAttribute('data-cat-del')));
+    });
+    $('catAdd').onclick = addCategory;
+    $('migrateCancel').onclick = function () { $('catMigrate').hidden = true; state.migrateIndex = -1; };
+    $('migrateConfirm').onclick = function () {
+      var target = $('migrateTarget').value;
+      if (!target || state.migrateIndex < 0) { toast('请先选择目标分类'); return; }
+      doDeleteCategory(state.migrateIndex, target);
+    };
 
     $('btnChoosePhoto').onclick = function () { $('photoCapture').click(); };
     $('btnGalleryPhoto').onclick = function () { $('photoFile').click(); };
@@ -438,6 +532,6 @@
       state.data = JSON.parse(JSON.stringify(Store.data));
       ensureDataShape(state.data);
     }
-    renderCategoryOptions(); renderCategoryManager(); renderList(); fillForm(); bindEvents();
+    renderCategoryOptions(); renderCatFilter(); renderCategoryManager(); renderList(); fillForm(); bindEvents();
   });
 })();

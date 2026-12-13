@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#8b6fb0">
   <title>菜品管理 · Yan&Yao Bistro</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/common.css?v=6">
-  <link rel="stylesheet" href="css/admin.css?v=6">
+  <link rel="stylesheet" href="css/common.css?v=7">
+  <link rel="stylesheet" href="css/admin.css?v=7">
 </head>
 <body>
   <header class="admin-top">
@@ -44,19 +44,30 @@
       <aside class="card list-card">
         <div class="list-head"><h2>菜品 <span id="recipeCount" class="muted"></span></h2></div>
         <input id="adminSearch" class="list-search" placeholder="🔍 搜索菜名">
+        <div class="cat-filter" id="catFilter"></div>
         <div class="list-actions">
           <button class="btn btn-sm btn-primary" id="btnAdd">＋ 新增菜品</button>
-          <button class="btn btn-sm" id="btnCategory">✏️ 分类改名</button>
+          <button class="btn btn-sm" id="btnCategory">🗂️ 分类管理</button>
           <button class="btn btn-sm" id="btnReload">刷新</button>
         </div>
         <div class="cat-manager" id="catManager" hidden>
           <div class="cat-manager-head">
-            <strong>分类名称</strong>
+            <strong>分类管理</strong>
             <button class="btn btn-sm btn-ghost" id="catClose">收起</button>
           </div>
-          <p class="hint">只改显示名称，分类 ID 不变；已有菜品会自动跟随。改完点「保存分类名」，再点右下角「保存到 GitHub」。</p>
+          <p class="hint">可直接改名、改图标、新增、删除。删除的分类若还有菜品，会让你先选一个分类把它们转移过去。改动先暂存，最后点右下角「保存到 GitHub」才会同步到点菜页。</p>
           <div id="catNameList"></div>
-          <button class="btn btn-sm btn-primary" id="catSave">保存分类名</button>
+          <div class="cat-manager-foot">
+            <button class="btn btn-sm btn-primary" id="catAdd">＋ 新增分类</button>
+          </div>
+          <div class="cat-migrate" id="catMigrate" hidden>
+            <p class="migrate-text" id="migrateText"></p>
+            <select id="migrateTarget"></select>
+            <div class="migrate-actions">
+              <button class="btn btn-sm btn-primary" id="migrateConfirm">转移菜品并删除</button>
+              <button class="btn btn-sm btn-ghost" id="migrateCancel">取消</button>
+            </div>
+          </div>
         </div>
         <div class="recipe-list" id="recipeList"></div>
       </aside>
@@ -84,7 +95,7 @@
 
         <div class="field"><label>菜名 *</label><input id="fName" placeholder="例如 外婆红烧肉"></div>
         <div class="field">
-          <label>分类 <button type="button" class="btn btn-sm" id="btnCategory2" style="margin-left:8px">✏️ 改名</button></label>
+          <label>分类 <button type="button" class="btn btn-sm" id="btnCategory2" style="margin-left:8px">🗂️ 管理分类</button></label>
           <select id="fCategory"></select>
         </div>
         <div class="field"><label>菜品备注</label><textarea id="fDesc" rows="3" placeholder="例如：肥而不腻，入口即化"></textarea></div>
@@ -97,8 +108,8 @@
     </div>
   </div>
 
-  <script src="js/store.js?v=6"></script>
-  <script src="js/github.js?v=6"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/store.js?v=7"></script>
+  <script src="js/github.js?v=7"></script>
+  <script src="js/admin.js?v=7"></script>
 </body>
 </html>
