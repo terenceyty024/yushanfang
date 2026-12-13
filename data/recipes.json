@@ -1125,6 +1125,26 @@
       "order": 53,
       "rating": 0,
       "editedAt": ""
+    },
+    {
+      "id": "dish_1797160743997",
+      "name": "老菜脯蒸竹蛏王小青龙",
+      "category": "seafood",
+      "emoji": "🍽️",
+      "photo": "assets/food/老菜脯蒸竹蛏王小青龙-1797160817013-1.jpg",
+      "photos": [
+        "assets/food/老菜脯蒸竹蛏王小青龙-1797160817013-1.jpg",
+        "assets/food/老菜脯蒸竹蛏王小青龙-1797160817013-2.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 54,
+      "rating": 0,
+      "editedAt": ""
     }
   ]
 }
