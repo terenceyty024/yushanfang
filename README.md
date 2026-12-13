@@ -18,38 +18,16 @@
 
 ---
 
-## 一、部署到 GitHub（一次性，约 10 分钟）
+## 一、线上地址与仓库（已部署完成）
 
-### 1. 建仓库
-1. 打开 <https://github.com/new> 登录（没有账号就先注册）
-2. Repository name 填 `yushanfang`（可自定，后面网址会用到）
-3. 选 **Public**（免费 Pages 最省事）
-4. 不要勾选任何初始化选项，直接 **Create repository**
+- **永久网址（点菜端）**：<https://terenceyty024.github.io/yushanfang/>
+- **后台（改菜谱）**：<https://terenceyty024.github.io/yushanfang/admin.html>
+- **仓库**：<https://github.com/terenceyty024/yushanfang>（Public，main 分支，Pages 已开启）
+- 全部 21 个文件已上传；以后改菜谱只需在后台点保存，会自动提交到仓库，网页随之更新。
 
-### 2. 上传文件
-把本目录下**所有文件和文件夹**（`index.html`、`admin.html`、`css/`、`js/`、`data/`、`assets/`、`manifest.webmanifest`、`sw.js`、`README.md`）上传到仓库根目录。
+> 若以后要迁移到别的账号/仓库：把本目录全部文件上传到新仓库根目录，在新仓库 Settings → Pages 选 `main` 分支 `/ (root)`，再把后台的 owner/repo 改成新的即可。
 
-可以用网页上传，也可以在电脑上执行：
-
-```bash
-cd yushanfang
-git init
-git add .
-git commit -m "init 独家御膳房"
-git remote add origin https://github.com/你的用户名/yushanfang.git
-git branch -M main
-git push -u origin main
-```
-
-### 3. 开启 GitHub Pages
-1. 进入仓库 → **Settings** → 左侧 **Pages**
-2. Build and deployment → Source 选 **Deploy from a branch**
-3. Branch 选 `main`，目录选 `/ (root)` → **Save**
-4. 等 1–2 分钟，打开：<https://你的用户名.github.io/yushanfang/>
-
-这就是你们永久的网址。
-
-### 4. 添加到手机桌面（像小程序一样用）
+### 添加到手机桌面（像小程序一样用）
 - **iPhone**：Safari 打开网址 → 分享 → 添加到主屏幕
 - **Android**：Chrome 打开网址 → 菜单 → 添加到主屏幕
 
@@ -57,14 +35,14 @@ git push -u origin main
 
 ## 二、配置后台自动保存（掌勺人做一次）
 
-后台地址：<https://你的用户名.github.io/yushanfang/admin.html>
+后台地址：<https://terenceyty024.github.io/yushanfang/admin.html>
 
 1. 打开 GitHub → 右上角头像 → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**
-2. **Generate new token** → 名字填 `yushanfang` → Repository access 选 **Only select repositories** 并勾选你的菜谱仓库
+2. **Generate new token** → 名字填 `yushanfang` → Resource owner 选你自己 → Repository access 选 **Only select repositories** 并勾选 `yushanfang`
 3. Permissions → **Contents** 设为 **Read and write** → 生成并复制 Token（只显示一次，妥善保存）
 4. 在后台页面展开「GitHub 连接设置」，填：
-   - owner：你的 GitHub 用户名
-   - repo：仓库名（如 `yushanfang`）
+   - owner：`terenceyty024`
+   - repo：`yushanfang`
    - branch：`main`
    - Token：刚才复制的
 5. 点 **测试连接**，显示「连接成功」即可；点 **保存设置**
