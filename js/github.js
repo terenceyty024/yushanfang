@@ -61,7 +61,16 @@
         init.headers['Content-Type'] = 'application/json';
         init.body = JSON.stringify(options.body);
       }
+      // 国内访问 GitHub 可能很慢甚至不通：加超时，避免一直转圈像"没反应"
+      var controller = null, timer = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        init.signal = controller.signal;
+        timer = setTimeout(function () { controller.abort(); }, 15000);
+      }
+      function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
       return fetch(url, init).then(function (res) {
+        clearTimer();
         return res.text().then(function (text) {
           var data = null;
           try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
@@ -75,7 +84,13 @@
           return { ok: true, data: data, status: res.status };
         });
       }).catch(function (err) {
-        return { ok: false, error: '网络请求失败：' + (err && err.message ? err.message : err) };
+        clearTimer();
+        var name = err && err.name ? err.name : '';
+        var detail = err && err.message ? err.message : String(err || '');
+        if (name === 'AbortError') {
+          return { ok: false, error: '连接超时（15 秒）：国内访问 GitHub 可能不通，请换 WiFi/手机热点后重试' };
+        }
+        return { ok: false, error: '网络请求失败：' + detail + '（国内访问 GitHub 可能不稳，可换 WiFi/热点重试）' };
       });
     },
 
