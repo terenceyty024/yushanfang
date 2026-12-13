@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#8b6fb0">
   <title>菜品管理 · Yan&Yao Bistro</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/common.css?v=5">
-  <link rel="stylesheet" href="css/admin.css?v=5">
+  <link rel="stylesheet" href="css/common.css?v=6">
+  <link rel="stylesheet" href="css/admin.css?v=6">
 </head>
 <body>
   <header class="admin-top">
@@ -83,7 +83,10 @@
         </div>
 
         <div class="field"><label>菜名 *</label><input id="fName" placeholder="例如 外婆红烧肉"></div>
-        <div class="field"><label>分类</label><select id="fCategory"></select></div>
+        <div class="field">
+          <label>分类 <button type="button" class="btn btn-sm" id="btnCategory2" style="margin-left:8px">✏️ 改名</button></label>
+          <select id="fCategory"></select>
+        </div>
         <div class="field"><label>菜品备注</label><textarea id="fDesc" rows="3" placeholder="例如：肥而不腻，入口即化"></textarea></div>
 
         <div class="edit-foot">
@@ -94,8 +97,8 @@
     </div>
   </div>
 
-  <script src="js/store.js?v=5"></script>
-  <script src="js/github.js?v=5"></script>
-  <script src="js/admin.js?v=5"></script>
+  <script src="js/store.js?v=6"></script>
+  <script src="js/github.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>

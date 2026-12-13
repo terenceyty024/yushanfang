@@ -396,10 +396,12 @@
       $(id).addEventListener('change', syncFormToData);
     });
 
-    $('btnCategory').onclick = function () {
+    function toggleCategoryManager() {
       renderCategoryManager();
       $('catManager').hidden = !$('catManager').hidden;
-    };
+    }
+    $('btnCategory').onclick = toggleCategoryManager;
+    $('btnCategory2').onclick = toggleCategoryManager;
     $('catClose').onclick = function () { $('catManager').hidden = true; };
     $('catSave').onclick = saveCategoryNames;
 
