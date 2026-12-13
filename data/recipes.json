@@ -71,6 +71,50 @@
       "desc": ""
     }
   ],
+  "cuisines": [
+    {
+      "id": "yue",
+      "name": "粤味",
+      "emoji": "🥢",
+      "color": "#C0392B"
+    },
+    {
+      "id": "jiangzhe",
+      "name": "江浙",
+      "emoji": "🍃",
+      "color": "#27AE60"
+    },
+    {
+      "id": "dongbei",
+      "name": "东北",
+      "emoji": "❄️",
+      "color": "#2980B9"
+    },
+    {
+      "id": "xinan",
+      "name": "川湘云贵",
+      "emoji": "🌶️",
+      "color": "#D35400"
+    },
+    {
+      "id": "yiguo",
+      "name": "异国",
+      "emoji": "🌏",
+      "color": "#8E44AD"
+    },
+    {
+      "id": "jiachang",
+      "name": "家常",
+      "emoji": "🏠",
+      "color": "#16A085"
+    },
+    {
+      "id": "yinpin",
+      "name": "饮品",
+      "emoji": "🥤",
+      "color": "#E67E9F"
+    }
+  ],
   "recipes": [
     {
       "id": "d7106",
@@ -185,6 +229,27 @@
       "photos": [
         "assets/food/dish-7116.jpg"
       ]
+    },
+    {
+      "id": "dish_1797160231017",
+      "name": "伟大的老公",
+      "category": "signature",
+      "emoji": "🍽️",
+      "photo": "assets/food/老公好帅-1797160285191-1.jpg",
+      "photos": [
+        "assets/food/老公好帅-1797160285191-1.jpg",
+        "assets/food/老公好帅-1797160285191-2.jpg",
+        "assets/food/老公好帅-1797160285191-3.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 49,
+      "rating": 0,
+      "editedAt": ""
     },
     {
       "id": "d7105",
@@ -605,6 +670,25 @@
       ]
     },
     {
+      "id": "dish_1797160439922",
+      "name": "泰式双汁笋壳鱼",
+      "category": "seafood",
+      "emoji": "🍽️",
+      "photo": "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg",
+      "photos": [
+        "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 50,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
       "id": "d7136",
       "name": "酒香草头｜酒不醉人人自醉",
       "category": "veggie",
@@ -871,6 +955,25 @@
       "editedAt": ""
     },
     {
+      "id": "dish_1797160495600",
+      "name": "云南百香果米线",
+      "category": "staple",
+      "emoji": "🍽️",
+      "photo": "assets/food/云南百香果米线-1797160524526-1.jpg",
+      "photos": [
+        "assets/food/云南百香果米线-1797160524526-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 51,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
       "id": "d7145",
       "name": "胭脂醉·无花果风味",
       "category": "drink",
@@ -985,65 +1088,6 @@
       ]
     },
     {
-      "id": "dish_1797160231017",
-      "name": "伟大的老公",
-      "category": "signature",
-      "emoji": "🍽️",
-      "photo": "assets/food/老公好帅-1797160285191-1.jpg",
-      "photos": [
-        "assets/food/老公好帅-1797160285191-1.jpg",
-        "assets/food/老公好帅-1797160285191-2.jpg",
-        "assets/food/老公好帅-1797160285191-3.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 49,
-      "rating": 0,
-      "editedAt": ""
-    },
-    {
-      "id": "dish_1797160439922",
-      "name": "泰式双汁笋壳鱼",
-      "category": "seafood",
-      "emoji": "🍽️",
-      "photo": "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg",
-      "photos": [
-        "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 50,
-      "rating": 0,
-      "editedAt": ""
-    },
-    {
-      "id": "dish_1797160495600",
-      "name": "云南百香果米线",
-      "category": "staple",
-      "emoji": "🍽️",
-      "photo": "assets/food/云南百香果米线-1797160524526-1.jpg",
-      "photos": [
-        "assets/food/云南百香果米线-1797160524526-1.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 51,
-      "rating": 0,
-      "editedAt": ""
-    },
-    {
       "id": "dish_1797160570514",
       "name": "泰汁阿根廷甜虾",
       "category": "cat_mxlqig7mjt",
@@ -1059,6 +1103,26 @@
       "tags": [],
       "recommended": false,
       "order": 52,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
+      "id": "dish_1797160683941",
+      "name": "头水紫菜蒸大吊管",
+      "category": "seafood",
+      "emoji": "🍽️",
+      "photo": "assets/food/头水紫菜蒸大吊管-1797160727114-1.jpg",
+      "photos": [
+        "assets/food/头水紫菜蒸大吊管-1797160727114-1.jpg",
+        "assets/food/头水紫菜蒸大吊管-1797160727114-2.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 53,
       "rating": 0,
       "editedAt": ""
     }
