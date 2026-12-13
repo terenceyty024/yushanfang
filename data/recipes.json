@@ -777,6 +777,22 @@
       "order": 45,
       "rating": 0,
       "editedAt": ""
+    },
+    {
+      "id": "dish_1797157370222",
+      "name": "意大利番茄奶油小海鲜",
+      "category": "seafood",
+      "emoji": "🍽️",
+      "photo": "assets/food/意大利番茄奶油小海鲜-1797157657452.jpg",
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 46,
+      "rating": 0,
+      "editedAt": ""
     }
   ]
 }
