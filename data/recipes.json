@@ -89,7 +89,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7106.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7107",
@@ -108,7 +109,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7107.jpg"
-      ]
+      ],
+      "cuisine": "dongbei"
     },
     {
       "id": "d7113",
@@ -127,7 +129,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7113.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7114",
@@ -146,7 +149,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7114.jpg"
-      ]
+      ],
+      "cuisine": "dongbei"
     },
     {
       "id": "d7115",
@@ -165,7 +169,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7115.jpg"
-      ]
+      ],
+      "cuisine": "dongbei"
     },
     {
       "id": "d7116",
@@ -184,7 +189,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7116.jpg"
-      ]
+      ],
+      "cuisine": "dongbei"
     },
     {
       "id": "d7105",
@@ -203,7 +209,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7105.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7131",
@@ -222,7 +229,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7131.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7132",
@@ -241,7 +249,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7132.jpg"
-      ]
+      ],
+      "cuisine": "dongbei"
     },
     {
       "id": "d7133",
@@ -260,7 +269,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7133.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7134",
@@ -279,7 +289,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7134.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7135",
@@ -298,7 +309,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7135.jpg"
-      ]
+      ],
+      "cuisine": "xinan"
     },
     {
       "id": "dish_1797157265182",
@@ -317,7 +329,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/糖醋排骨-1797157357954.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7117",
@@ -336,7 +349,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7117.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7118",
@@ -355,7 +369,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7118.jpg"
-      ]
+      ],
+      "cuisine": "yiguo"
     },
     {
       "id": "d7119",
@@ -374,7 +389,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7119.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7120",
@@ -393,7 +409,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7120.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7121",
@@ -412,7 +429,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7121.jpg"
-      ]
+      ],
+      "cuisine": "yiguo"
     },
     {
       "id": "d7122",
@@ -431,7 +449,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7122.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "d7123",
@@ -450,7 +469,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7123.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7124",
@@ -469,7 +489,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7124.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7125",
@@ -488,7 +509,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7125.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7126",
@@ -507,7 +529,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7126.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7127",
@@ -526,7 +549,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7127.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7128",
@@ -545,7 +569,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7128.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7129",
@@ -564,7 +589,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7129.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7130",
@@ -583,7 +609,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7130.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "dish_1797157370222",
@@ -602,7 +629,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/意大利番茄奶油小海鲜-1797157657452.jpg"
-      ]
+      ],
+      "cuisine": "yiguo"
     },
     {
       "id": "d7136",
@@ -621,7 +649,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7136.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7137",
@@ -640,7 +669,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7137.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "dish_1797157833674",
@@ -659,7 +689,8 @@
       "recommended": false,
       "order": 47,
       "rating": 0,
-      "editedAt": ""
+      "editedAt": "",
+      "cuisine": "yue"
     },
     {
       "id": "d7138",
@@ -678,7 +709,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7138.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "d7139",
@@ -697,7 +729,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7139.jpg"
-      ]
+      ],
+      "cuisine": "jiangzhe"
     },
     {
       "id": "d7140",
@@ -716,7 +749,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7140.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "d7141",
@@ -735,7 +769,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7141.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7142",
@@ -754,7 +789,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7142.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "dish_1797157930489",
@@ -773,7 +809,8 @@
       "recommended": false,
       "order": 48,
       "rating": 0,
-      "editedAt": ""
+      "editedAt": "",
+      "cuisine": "yiguo"
     },
     {
       "id": "d7111",
@@ -792,7 +829,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7111.jpg"
-      ]
+      ],
+      "cuisine": "xinan"
     },
     {
       "id": "d7112",
@@ -811,7 +849,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7112.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "d7143",
@@ -830,7 +869,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7143.jpg"
-      ]
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "d7144",
@@ -849,7 +889,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7144.jpg"
-      ]
+      ],
+      "cuisine": "jiachang"
     },
     {
       "id": "dish_1797159950724",
@@ -868,7 +909,8 @@
       "recommended": false,
       "order": 49,
       "rating": 0,
-      "editedAt": ""
+      "editedAt": "",
+      "cuisine": "jiachang"
     },
     {
       "id": "d7145",
@@ -887,7 +929,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7145.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "d7146",
@@ -906,7 +949,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7146.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "d7147",
@@ -925,7 +969,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7147.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "d7148",
@@ -944,7 +989,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7148.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "d7149",
@@ -963,7 +1009,8 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7149.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "d7150",
@@ -982,11 +1029,12 @@
       "editedAt": "",
       "photos": [
         "assets/food/dish-7150.jpg"
-      ]
+      ],
+      "cuisine": "yinpin"
     },
     {
       "id": "dish_1797160231017",
-      "name": "伟大的老公",
+      "name": "未命名菜品",
       "category": "signature",
       "emoji": "🍽️",
       "photo": "assets/food/老公好帅-1797160285191-1.jpg",
@@ -1003,26 +1051,52 @@
       "recommended": false,
       "order": 49,
       "rating": 0,
-      "editedAt": ""
+      "editedAt": "",
+      "cuisine": "jiachang"
+    }
+  ],
+  "cuisines": [
+    {
+      "id": "yue",
+      "name": "粤味",
+      "emoji": "🥢",
+      "color": "#C0392B"
     },
     {
-      "id": "dish_1797160439922",
-      "name": "泰式双汁笋壳鱼",
-      "category": "seafood",
-      "emoji": "🍽️",
-      "photo": "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg",
-      "photos": [
-        "assets/food/泰式双汁笋壳鱼-1797160475321-1.jpg"
-      ],
-      "color": "#C0392B",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 50,
-      "rating": 0,
-      "editedAt": ""
+      "id": "jiangzhe",
+      "name": "江浙",
+      "emoji": "🍃",
+      "color": "#27AE60"
+    },
+    {
+      "id": "dongbei",
+      "name": "东北",
+      "emoji": "❄️",
+      "color": "#2980B9"
+    },
+    {
+      "id": "xinan",
+      "name": "川湘云贵",
+      "emoji": "🌶️",
+      "color": "#D35400"
+    },
+    {
+      "id": "yiguo",
+      "name": "异国",
+      "emoji": "🌏",
+      "color": "#8E44AD"
+    },
+    {
+      "id": "jiachang",
+      "name": "家常",
+      "emoji": "🏠",
+      "color": "#16A085"
+    },
+    {
+      "id": "yinpin",
+      "name": "饮品",
+      "emoji": "🥤",
+      "color": "#E67E9F"
     }
   ]
 }

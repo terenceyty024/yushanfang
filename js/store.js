@@ -80,6 +80,23 @@
     ]
   };
 
+  // 依据菜名关键词推断菜系：数据字段缺失时的兜底，避免后台旧草稿覆盖标签后前台空白
+  var CUISINE_RULES = [
+    ['yinpin', /酒|饮|果味|柠檬|葡萄|石榴|梅|无花果|热红酒|可乐|可乐/],
+    ['jiangzhe', /家烧|糖醋|油爆|大闸蟹|腌笃鲜|草头|黄鱼年糕|带鱼|东坡|龙井|本帮/],
+    ['dongbei', /锅包肉|酸菜|血肠|蚕蛹|豆角|东北|溜肉段|地三鲜/],
+    ['xinan', /小炒肉|牛肝菌|辣子|麻婆|云南|菌子|剁椒/],
+    ['yiguo', /泰式|意式|意大利|部队锅|三文鱼|咖喱|日式|韩式|奶油/],
+    ['yue', /啫啫|清蒸|白灼|潮汕|生腌|东星斑|笋壳鱼|斑节虾|九肚鱼|皮皮虾|生蚝|牛肉火锅|椰子鸡|牛腩煲|卤牛腱|菜心|吊龙|沙姜|姜葱|煲仔/]
+  ];
+  function guessCuisine(name) {
+    var s = String(name || '');
+    for (var i = 0; i < CUISINE_RULES.length; i++) {
+      if (CUISINE_RULES[i][1].test(s)) return CUISINE_RULES[i][0];
+    }
+    return 'jiachang';
+  }
+
   function normalize(raw) {
     var src = raw || {};
     var d = {};
@@ -97,6 +114,7 @@
       if (!photos.length && r.photo) photos = [r.photo];
       r.photos = photos;
       r.photo = photos[0] || '';
+      r.cuisine = r.cuisine || guessCuisine(r.name);
       r.color = r.color || '#C0392B';
       r.description = r.description || '';
       r.tags = Array.isArray(r.tags) ? r.tags : [];
