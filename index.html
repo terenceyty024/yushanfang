@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#8B1E1E">
-  <meta name="description" content="独家御膳房 · 家庭今日点菜与买菜清单">
+  <meta name="theme-color" content="#8b6fb0">
+  <meta name="description" content="独家御膳房 · 今日点菜">
   <title>独家御膳房 · 今日点菜</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -13,28 +13,35 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">膳</div>
-      <div class="brand-text">
-        <h1 id="shopName">独家御膳房</h1>
-        <p id="shopSlogan">点一道家常，暖一桌时光</p>
+  <!-- 顶部插画横幅 -->
+  <div class="hero-banner">
+    <img src="assets/banner.jpg" alt="御膳房">
+    <button class="admin-fab" id="adminLink" title="菜谱管理" aria-label="菜谱管理">⚙</button>
+  </div>
+
+  <!-- 店名卡片（叠在横幅上） -->
+  <section class="shop-card">
+    <div class="shop-head">
+      <div class="avatar" id="shopAvatar"><img src="assets/avatar.jpg" alt="店主"></div>
+      <div class="shop-meta">
+        <div class="shop-title-row"><span class="level-badge">Lv.1</span><h1 id="shopName">Yan&Yao Bistro</h1></div>
+        <p class="shop-owner" id="shopOwner">共2人</p>
       </div>
     </div>
-    <button class="icon-btn" id="adminLink" title="菜谱管理" aria-label="菜谱管理">⚙️</button>
-  </header>
+    <div class="shop-notice" id="notice" hidden></div>
+  </section>
 
-  <div class="notice" id="notice" hidden></div>
-
+  <!-- 菜单标题 + 搜索 -->
   <div class="toolbar">
-    <div class="menu-heading">📜 菜单</div>
+    <div class="menu-heading">菜单</div>
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="search" placeholder="搜菜名 / 食材 / 标签" autocomplete="off">
+      <input id="searchInput" type="search" placeholder="搜索" autocomplete="off">
     </div>
     <button class="clear-search" id="clearSearch" title="清除搜索" hidden>✕</button>
   </div>
 
+  <!-- 左右布局：左分类 + 右菜品 -->
   <div class="menu-layout">
     <nav class="category-tabs" id="categoryTabs" aria-label="菜品分类"></nav>
     <main class="menu-list" id="menuGrid"></main>
@@ -52,43 +59,34 @@
 
   <!-- 底部点菜栏 -->
   <div class="cart-bar" id="cartBar">
-    <button class="cart-main" id="cartToggle">
-      <span class="cart-icon">🧾<span class="cart-badge" id="cartBadge">0</span></span>
-      <span class="cart-info">
-        <strong id="cartSummary">还没点菜</strong>
-        <small id="cartSub">点几道喜欢的菜吧</small>
-      </span>
-      <span class="cart-arrow">▴</span>
+    <button class="cart-cart-btn" id="cartToggle" aria-label="查看点菜清单">
+      <span class="cart-ico">🛒</span><span class="cart-badge" id="cartBadge">0</span>
     </button>
-    <button class="btn-clear" id="cartClear" hidden>清空</button>
+    <button class="random-btn" id="btnRandom">随机选菜</button>
+    <button class="order-btn" id="btnOrder">点菜</button>
   </div>
+
+  <!-- 底部 tab 栏 -->
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab active" data-tab="kitchen"><span class="ti">🏠</span>厨房</button>
+    <button class="tab" data-tab="menu"><span class="ti">📋</span>餐单</button>
+    <button class="tab" data-tab="fridge"><span class="ti">🧊</span>冰箱</button>
+    <button class="tab" data-tab="admin"><span class="ti">⚙️</span>管理</button>
+    <button class="tab" data-tab="me"><span class="ti">🙂</span>我</button>
+  </nav>
 
   <!-- 点菜抽屉 -->
   <div class="mask" id="drawerMask" hidden></div>
   <section class="drawer" id="cartDrawer" hidden aria-label="今日点菜清单">
     <div class="drawer-head">
-      <div>
-        <h2>今日点菜</h2>
-        <p>点好了发给掌勺人去买菜</p>
-      </div>
+      <div><h2>今日点菜</h2><p>点好了发给掌勺人</p></div>
       <button class="icon-btn" id="drawerClose" aria-label="关闭">✕</button>
     </div>
     <div class="drawer-body">
       <div class="cart-list" id="cartList"></div>
-
       <div class="field">
-        <label for="dinerCount">用餐人数 <span class="field-hint">（可选）</span></label>
-        <input id="dinerCount" type="number" min="1" max="50" placeholder="例如 3">
-      </div>
-
-      <div class="field">
-        <label for="orderNote">给掌勺人的备注 <span class="field-hint">（可选）</span></label>
-        <textarea id="orderNote" rows="2" placeholder="例如：少放辣、不要香菜、六点到家…"></textarea>
-      </div>
-
-      <div class="shopping-box">
-        <div class="shopping-title">🛒 买菜清单 <span id="shoppingCount"></span></div>
-        <div class="shopping-list" id="shoppingList"><p class="muted">点菜后自动生成</p></div>
+        <label for="orderNote">备注 <span class="field-hint">（可选）</span></label>
+        <textarea id="orderNote" rows="2" placeholder="例如：少放辣、六点到家…"></textarea>
       </div>
     </div>
     <div class="drawer-foot">
@@ -96,6 +94,7 @@
       <div class="btn-row">
         <button class="btn btn-ghost" id="btnLink">🔗 分享链接</button>
         <button class="btn btn-ghost" id="btnImage">🖼️ 存成图片</button>
+        <button class="btn btn-ghost" id="cartClear">清空</button>
       </div>
     </div>
   </section>

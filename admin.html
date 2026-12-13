@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8B1E1E">
-  <title>菜谱管理 · 独家御膳房</title>
+  <meta name="theme-color" content="#8b6fb0">
+  <title>菜品管理 · Yan&Yao Bistro</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -12,28 +12,28 @@
 <body>
   <header class="admin-top">
     <a class="back" href="./index.html">← 返回点菜</a>
-    <h1>菜谱管理</h1>
+    <h1>菜品管理</h1>
     <span class="repo-badge" id="repoBadge">未连接 GitHub</span>
   </header>
 
   <div class="admin-wrap">
     <section class="card setup-card">
       <div class="card-head">
-        <h2>🔗 GitHub 连接设置</h2>
+        <h2>🔗 连接设置</h2>
         <button class="btn btn-sm" id="toggleSetup">展开 / 收起</button>
       </div>
       <div class="setup-body" id="setupBody" hidden>
-        <p class="hint">配置一次即可。Token 与仓库信息只保存在这台设备的浏览器里，不会上传到别处。保存菜谱时会把改动提交到你的 GitHub 仓库。推荐使用只授权该仓库 Contents 读写权限的 Personal Access Token。</p>
+        <p class="hint">只需配置一次。信息只保存在这台设备的浏览器里。填好后才能点「保存到 GitHub」。</p>
         <div class="grid-2">
-          <div class="field"><label>GitHub 用户名（owner）</label><input id="cfgOwner" placeholder="例如 your-name"></div>
-          <div class="field"><label>仓库名（repo）</label><input id="cfgRepo" placeholder="例如 yushanfang"></div>
-          <div class="field"><label>分支</label><input id="cfgBranch" placeholder="main" value="main"></div>
-          <div class="field"><label>Personal Access Token</label><input id="cfgToken" type="password" placeholder="ghp_... 或 github_pat_..."></div>
+          <div class="field"><label>用户名（owner）</label><input id="cfgOwner" placeholder="terenceyty024"></div>
+          <div class="field"><label>仓库名（repo）</label><input id="cfgRepo" placeholder="yushanfang"></div>
+          <div class="field"><label>分支</label><input id="cfgBranch" value="main"></div>
+          <div class="field"><label>Token</label><input id="cfgToken" type="password" placeholder="github_pat_..."></div>
         </div>
         <div class="setup-actions">
           <button class="btn btn-primary" id="saveConfig">保存设置</button>
           <button class="btn btn-ghost" id="testConfig">测试连接</button>
-          <button class="btn btn-danger" id="clearConfig">清除配置</button>
+          <button class="btn btn-danger" id="clearConfig">清除</button>
         </div>
         <p class="msg" id="configMsg"></p>
         <p class="hint" id="pagesHint"></p>
@@ -42,41 +42,23 @@
 
     <div class="admin-main">
       <aside class="card list-card">
-        <div class="list-head">
-          <h2>菜谱列表 <span id="recipeCount" class="muted"></span></h2>
-        </div>
+        <div class="list-head"><h2>菜品 <span id="recipeCount" class="muted"></span></h2></div>
         <input id="adminSearch" class="list-search" placeholder="🔍 搜索菜名">
         <div class="list-actions">
-          <button class="btn btn-sm btn-primary" id="btnAdd">＋ 新增</button>
-          <button class="btn btn-sm" id="btnImport">导入</button>
-          <button class="btn btn-sm" id="btnExport">导出</button>
-          <button class="btn btn-sm" id="btnReload">重载</button>
+          <button class="btn btn-sm btn-primary" id="btnAdd">＋ 新增菜品</button>
+          <button class="btn btn-sm" id="btnReload">刷新</button>
         </div>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
         <div class="recipe-list" id="recipeList"></div>
-        <p class="hint list-hint">导入 / 导出用于从原「独家御膳房」迁移数据。</p>
       </aside>
 
       <section class="card edit-card">
         <div class="edit-head">
-          <h2 id="editTitle">编辑菜谱</h2>
-          <button class="btn btn-sm btn-danger" id="btnDelete" hidden>删除这道菜</button>
+          <h2 id="editTitle">新增菜品</h2>
+          <button class="btn btn-sm btn-danger" id="btnDelete" hidden>删除</button>
         </div>
-
-        <div class="grid-2">
-          <div class="field"><label>菜名 *</label><input id="fName" placeholder="例如 外婆红烧肉"></div>
-          <div class="field"><label>分类</label><select id="fCategory"></select></div>
-          <div class="field"><label>图标 Emoji</label><input id="fEmoji" placeholder="🍲"></div>
-          <div class="field"><label>主题色</label><input id="fColor" type="color" value="#C0392B"></div>
-          <div class="field"><label>标签（用逗号分隔）</label><input id="fTags" placeholder="招牌,微辣,快手"></div>
-          <div class="field"><label>排序号（小的在前）</label><input id="fOrder" type="number" value="1"></div>
-        </div>
-
-        <div class="field"><label>一句话简介</label><input id="fDesc" placeholder="例如 肥而不腻，入口即化"></div>
-        <div class="field checkbox-field"><label><input type="checkbox" id="fRecommended"> 标为招牌推荐（卡片上显示 ★）</label></div>
 
         <div class="field">
-          <label>菜品照片 <span class="field-hint" id="photoStatus">（选图后先本地预览，点「保存」时一起上传）</span></label>
+          <label>菜品照片</label>
           <div class="photo-row">
             <div class="photo-preview" id="photoPreview"><span>暂无照片</span></div>
             <div class="photo-actions">
@@ -84,14 +66,15 @@
               <input type="file" id="photoCapture" accept="image/*" capture="environment" hidden>
               <button class="btn btn-sm" id="btnChoosePhoto">📷 拍照</button>
               <button class="btn btn-sm" id="btnGalleryPhoto">🖼️ 相册选图</button>
-              <button class="btn btn-sm btn-danger" id="btnRemovePhoto">移除照片</button>
-              <p class="hint">手机上可直接拍照或从相册选。图片自动压缩，点「保存到 GitHub」时随菜谱一起提交，无需单独上传。</p>
+              <button class="btn btn-sm btn-danger" id="btnRemovePhoto">移除</button>
+              <p class="hint">选图后先本地预览，点下方「保存到 GitHub」时一起上传。</p>
             </div>
           </div>
         </div>
 
-        <div class="field"><label>食材（每行一条，格式「名称 数量」，如：五花肉 500g）</label><textarea id="fIngredients" rows="6" placeholder="五花肉 500g&#10;冰糖 25g&#10;生抽 3勺"></textarea></div>
-        <div class="field"><label>做法（每行一步）</label><textarea id="fSteps" rows="7" placeholder="五花肉切块焯水&#10;炒糖色后翻炒上色&#10;小火慢炖 60 分钟"></textarea></div>
+        <div class="field"><label>菜名 *</label><input id="fName" placeholder="例如 外婆红烧肉"></div>
+        <div class="field"><label>分类</label><select id="fCategory"></select></div>
+        <div class="field"><label>菜品备注</label><textarea id="fDesc" rows="3" placeholder="例如：肥而不腻，入口即化"></textarea></div>
 
         <div class="edit-foot">
           <button class="btn btn-primary" id="btnSave">💾 保存到 GitHub</button>
