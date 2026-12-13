@@ -512,26 +512,6 @@
       "cuisine": "jiachang"
     },
     {
-      "id": "d7123",
-      "name": "潮汕生腌虾",
-      "category": "cat_mxlqig7mjt",
-      "emoji": "🦐",
-      "photo": "assets/food/dish-7123.jpg",
-      "color": "#2980B9",
-      "description": "",
-      "ingredients": [],
-      "steps": [],
-      "tags": [],
-      "recommended": false,
-      "order": 17,
-      "rating": 0,
-      "editedAt": "",
-      "photos": [
-        "assets/food/dish-7123.jpg"
-      ],
-      "cuisine": "yue"
-    },
-    {
       "id": "d7124",
       "name": "家烧黄鱼年糕",
       "category": "seafood",
@@ -1172,6 +1152,26 @@
         "assets/food/dish-7150.jpg"
       ],
       "cuisine": "yinpin"
+    },
+    {
+      "id": "d7123",
+      "name": "潮汕生腌虾",
+      "category": "cat_mxlqig7mjt",
+      "emoji": "🦐",
+      "photo": "assets/food/dish-7123.jpg",
+      "color": "#2980B9",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 17,
+      "rating": 0,
+      "editedAt": "",
+      "photos": [
+        "assets/food/dish-7123.jpg"
+      ],
+      "cuisine": "yue"
     },
     {
       "id": "dish_1797160570514",
