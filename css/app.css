@@ -55,6 +55,34 @@ body { padding-bottom: calc(118px + var(--safe-bottom)); background: #fff; }
 .search-wrap input:focus { background: #eeeaf3; }
 .clear-search { border: none; background: #eee; color: var(--muted); border-radius: 50%; width: 22px; height: 22px; font-size: 11px; flex: none; }
 
+/* 菜系标签筛选条：横向滚动 */
+.cuisine-filter {
+  display: flex; gap: 7px; padding: 6px 16px 10px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.cuisine-filter::-webkit-scrollbar { display: none; }
+.cuisine-chip {
+  white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--line); background: #fff; color: #6b625a;
+  border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600; line-height: 1;
+  cursor: pointer; transition: background .15s, border-color .15s;
+}
+.cuisine-chip span:last-child { color: #a09890; font-size: 10px; font-weight: 500; }
+.cuisine-chip .ct-emoji { font-size: 13px; }
+.cuisine-chip.active {
+  color: #fff; border-color: var(--tag-color, var(--purple));
+  background: var(--tag-color, var(--purple));
+}
+.cuisine-chip.active span:last-child { color: rgba(255,255,255,.85); }
+
+/* 长按拖动排序反馈 */
+.lp-sorting { user-select: none; -webkit-user-select: none; }
+.lp-dragging {
+  opacity: .9; transform: scale(1.03); z-index: 70; position: relative;
+  box-shadow: 0 8px 26px rgba(80,50,100,.28); border-radius: 10px;
+  background: #fff; cursor: grabbing;
+}
+
 /* 左右布局：左分类 + 右菜品 */
 .menu-layout { display: flex; align-items: stretch; }
 .category-tabs {
@@ -102,10 +130,16 @@ body { padding-bottom: calc(118px + var(--safe-bottom)); background: #fff; }
 }
 .dish-body { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 1px; }
 .dish-name { font-size: 14px; font-weight: 800; line-height: 1.35; color: #2b2320; padding-right: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dish-rating { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-.stars { color: var(--star); font-size: 12px; letter-spacing: .5px; white-space: nowrap; }
-.stars .off { color: #e2ddd7; }
-.rating-num { font-size: 11px; color: #8a8178; font-weight: 600; }
+.dish-tags { display: flex; align-items: center; gap: 5px; margin-top: 5px; min-height: 18px; }
+.cuisine-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 600; line-height: 1;
+  color: var(--tag-color, #8b6fb0);
+  background: color-mix(in srgb, var(--tag-color, #8b6fb0) 10%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tag-color, #8b6fb0) 32%, #fff);
+  padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+}
+.cuisine-tag .ct-emoji { font-size: 11px; }
 .dish-desc {
   font-size: 11.5px; color: #a09890; margin-top: 4px;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; line-height: 1.4;
@@ -215,7 +249,7 @@ body { padding-bottom: calc(118px + var(--safe-bottom)); background: #fff; }
 .detail-content { padding: 18px 20px 22px; }
 .detail-title h2 { font-size: 21px; }
 .detail-desc { color: var(--ink-2); font-size: 13.5px; margin: 8px 0 4px; }
-.detail-rating { margin-top: 6px; }
+.detail-tags { margin-top: 6px; }
 .detail-qty { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 16px; }
 .detail-qty .num { font-size: 22px; font-weight: 800; min-width: 36px; text-align: center; }
 .detail-actions { display: flex; gap: 10px; margin-top: 14px; }

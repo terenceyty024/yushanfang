@@ -17,6 +17,15 @@
       owner: '御膳房掌勺人',
       updatedAt: '2026-12-13'
     },
+    cuisines: [
+      { id: 'yue', name: '粤味', emoji: '🥢', color: '#C0392B' },
+      { id: 'jiangzhe', name: '江浙', emoji: '🍃', color: '#27AE60' },
+      { id: 'dongbei', name: '东北', emoji: '❄️', color: '#2980B9' },
+      { id: 'xinan', name: '川湘云贵', emoji: '🌶️', color: '#D35400' },
+      { id: 'yiguo', name: '异国', emoji: '🌏', color: '#8E44AD' },
+      { id: 'jiachang', name: '家常', emoji: '🏠', color: '#16A085' },
+      { id: 'yinpin', name: '饮品', emoji: '🥤', color: '#E67E9F' }
+    ],
     categories: [
       { id: 'signature', name: '招牌硬菜', emoji: '🔥', color: '#C0392B', desc: '压轴登场' },
       { id: 'hot', name: '家常热菜', emoji: '🍳', color: '#D68910', desc: '下饭首选' },
@@ -76,6 +85,7 @@
     var d = {};
     d.meta = Object.assign({}, DEFAULT_DATA.meta, src.meta || {});
     d.categories = Array.isArray(src.categories) ? src.categories.slice() : DEFAULT_DATA.categories.slice();
+    d.cuisines = Array.isArray(src.cuisines) && src.cuisines.length ? src.cuisines.slice() : DEFAULT_DATA.cuisines.slice();
     d.recipes = Array.isArray(src.recipes) ? src.recipes.slice() : DEFAULT_DATA.recipes.slice();
 
     d.recipes.forEach(function (r, i) {
@@ -153,6 +163,7 @@
 
     get meta() { return this.data ? this.data.meta : DEFAULT_DATA.meta; },
     get categories() { return this.data ? this.data.categories : DEFAULT_DATA.categories; },
+    get cuisines() { return this.data ? this.data.cuisines : DEFAULT_DATA.cuisines; },
     get recipes() { return this.data ? this.data.recipes : DEFAULT_DATA.recipes; },
 
     getRecipe: function (id) {

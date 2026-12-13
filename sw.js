@@ -1,7 +1,9 @@
 /* 独家御膳房 · Service Worker
  * 应用外壳离线缓存；菜谱数据网络优先，保证更新后可见。
  */
-var CACHE = 'yushanfang-v8';
+var CACHE = 'yushanfang-v9';
+// 排序模块加入应用外壳
+
 var SHELL = [
   './',
   './index.html',
@@ -11,6 +13,8 @@ var SHELL = [
   './css/app.css',
   './css/admin.css',
   './js/store.js',
+  './js/github.js',
+  './js/sort.js',
   './js/app.js',
   './js/github.js',
   './js/admin.js',
