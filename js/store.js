@@ -83,7 +83,10 @@
       r.category = r.category || (d.categories[0] && d.categories[0].id) || '';
       r.name = r.name || '未命名菜品';
       r.emoji = r.emoji || '🍽️';
-      r.photo = r.photo || '';
+      var photos = Array.isArray(r.photos) ? r.photos.filter(Boolean).slice() : [];
+      if (!photos.length && r.photo) photos = [r.photo];
+      r.photos = photos;
+      r.photo = photos[0] || '';
       r.color = r.color || '#C0392B';
       r.description = r.description || '';
       r.tags = Array.isArray(r.tags) ? r.tags : [];
@@ -160,6 +163,12 @@
     },
     photoUrl: function (recipe) {
       return recipe && recipe.photo ? recipe.photo : null;
+    },
+    photoUrls: function (recipe) {
+      if (!recipe) return [];
+      var arr = Array.isArray(recipe.photos) ? recipe.photos.filter(Boolean).slice() : [];
+      if (!arr.length && recipe.photo) arr = [recipe.photo];
+      return arr;
     },
     defaultData: DEFAULT_DATA
   };

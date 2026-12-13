@@ -1,19 +1,27 @@
-/* 独家御膳房 · 后台管理逻辑（极简版）
- * 只做四件事：上传照片、编辑名称、选择分类、添加备注。保存时一并提交到 GitHub。
+/* 独家御膳房 · 后台管理逻辑
+ * 菜品增删改 + 分类改名 + 一菜多图；照片暂存本地，保存时一起提交 GitHub。
  */
 (function () {
   'use strict';
 
   var DRAFT_KEY = 'yushanfang_admin_draft_v1';
-  var PHOTO_KEY = 'yushanfang_admin_photo_v1';
+  var PHOTO_KEY = 'yushanfang_admin_photos_v2';
+  var LEGACY_PHOTO_KEY = 'yushanfang_admin_photo_v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { data: null, current: null, search: '', pendingPhoto: null };
+  var state = {
+    data: null,
+    current: null,
+    search: '',
+    pendingPhotos: [],
+    removedPhotos: [],
+    visiblePhotos: []
+  };
 
   function toast(msg, ms) {
     var old = document.querySelector('.toast'); if (old) old.remove();
     var el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, ms || 2400);
+    setTimeout(function () { el.remove(); }, ms || 2500);
   }
   function setMsg(text, ok) {
     var el = $('configMsg'); el.textContent = text; el.className = 'msg' + (ok ? ' ok' : '');
@@ -22,25 +30,62 @@
     var c = state.data && state.data.categories.find(function (x) { return x.id === id; });
     return c ? c.name : id;
   }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- 数据兼容：photo -> photos ---------- */
+  function getPhotos(r) {
+    if (!r) return [];
+    var arr = Array.isArray(r.photos) ? r.photos.filter(Boolean).slice() : [];
+    if (!arr.length && r.photo) arr = [r.photo];
+    return arr;
+  }
+  function ensureDataShape(data) {
+    if (!data) return;
+    if (!Array.isArray(data.categories)) data.categories = [];
+    if (!Array.isArray(data.recipes)) data.recipes = [];
+    data.recipes.forEach(function (r) {
+      r.photos = getPhotos(r);
+      r.photo = r.photos[0] || '';
+    });
+  }
 
   /* ---------- 草稿 ---------- */
   function saveDraft() {
     if (!state.data) return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: state.data, currentId: state.current && state.current.id }));
-      if (state.pendingPhoto) localStorage.setItem(PHOTO_KEY, state.pendingPhoto);
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        data: state.data,
+        currentId: state.current && state.current.id,
+        pendingPhotos: state.pendingPhotos,
+        removedPhotos: state.removedPhotos
+      }));
+      if (state.pendingPhotos.length) localStorage.setItem(PHOTO_KEY, JSON.stringify(state.pendingPhotos));
       else localStorage.removeItem(PHOTO_KEY);
-    } catch (e) { /* 容量超限时静默 */ }
+      localStorage.removeItem(LEGACY_PHOTO_KEY);
+    } catch (e) { /* 容量超限时静默，照片仍保留在内存中 */ }
   }
   function loadDraft() {
     try {
       var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-      if (d && d.data && Array.isArray(d.data.recipes)) {
-        d.pendingPhoto = localStorage.getItem(PHOTO_KEY) || null;
-        return d;
+      if (!d || !d.data || !Array.isArray(d.data.recipes)) return null;
+      ensureDataShape(d.data);
+      d.pendingPhotos = Array.isArray(d.pendingPhotos) ? d.pendingPhotos : [];
+      d.removedPhotos = Array.isArray(d.removedPhotos) ? d.removedPhotos : [];
+      if (!d.pendingPhotos.length) {
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem(PHOTO_KEY) || 'null'); } catch (e) { saved = null; }
+        if (Array.isArray(saved)) d.pendingPhotos = saved;
+        else {
+          var legacy = localStorage.getItem(LEGACY_PHOTO_KEY);
+          if (legacy) d.pendingPhotos = [legacy];
+        }
       }
-    } catch (e) { /* noop */ }
-    return null;
+      return d;
+    } catch (e) { return null; }
   }
 
   /* ---------- 配置 ---------- */
@@ -65,7 +110,7 @@
     }
   }
 
-  /* ---------- 列表 ---------- */
+  /* ---------- 菜品列表 ---------- */
   function renderList() {
     var q = state.search.trim().toLowerCase();
     var list = state.data.recipes.filter(function (r) {
@@ -73,15 +118,36 @@
     });
     $('recipeCount').textContent = '(' + state.data.recipes.length + ')';
     $('recipeList').innerHTML = list.length ? list.map(function (r) {
-      return '<div class="recipe-item' + (state.current && state.current.id === r.id ? ' active' : '') + '" data-id="' + r.id + '">' +
+      var n = getPhotos(r).length;
+      return '<div class="recipe-item' + (state.current && state.current.id === r.id ? ' active' : '') + '" data-id="' + escHtml(r.id) + '">' +
         '<span class="e">' + (r.emoji || '🍽️') + '</span>' +
-        '<span class="n"><strong>' + escHtml(r.name) + '</strong><small>' + escHtml(catName(r.category)) + (r.photo ? ' · 📷' : '') + '</small></span></div>';
+        '<span class="n"><strong>' + escHtml(r.name) + '</strong><small>' + escHtml(catName(r.category)) +
+        (n ? ' · 📷' + n : '') + '</small></span></div>';
     }).join('') : '<p class="hint" style="padding:14px">没有匹配的菜</p>';
   }
-  function escHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+
+  /* ---------- 分类改名 ---------- */
+  function renderCategoryManager() {
+    var box = $('catNameList');
+    if (!state.data.categories.length) { box.innerHTML = '<p class="hint">暂无分类</p>'; return; }
+    box.innerHTML = state.data.categories.map(function (c, i) {
+      return '<div class="cat-row"><span class="cat-emoji">' + escHtml(c.emoji || '🍽️') + '</span>' +
+        '<input type="text" data-cat-index="' + i + '" value="' + escHtml(c.name || '') + '" placeholder="分类名称"></div>';
+    }).join('');
+  }
+  function saveCategoryNames() {
+    var inputs = $('catNameList').querySelectorAll('input[data-cat-index]');
+    var changed = false;
+    Array.prototype.forEach.call(inputs, function (input) {
+      var i = Number(input.getAttribute('data-cat-index'));
+      var c = state.data.categories[i];
+      if (!c) return;
+      var name = input.value.trim();
+      if (name && name !== c.name) { c.name = name; changed = true; }
     });
+    if (!changed) { toast('分类名称没有变化'); return; }
+    renderCategoryOptions(); renderList(); saveDraft();
+    toast('分类名已更新，记得点「保存到 GitHub」', 3500);
   }
 
   /* ---------- 表单 ---------- */
@@ -91,10 +157,23 @@
     }).join('');
   }
   function renderPhotoPreview() {
-    var r = state.current, box = $('photoPreview');
-    var src = state.pendingPhoto || (r && r.photo);
-    if (src) box.innerHTML = '<img src="' + escHtml(src) + '" alt="菜品照片">';
-    else box.innerHTML = '<span>暂无照片</span>';
+    var box = $('photoPreview');
+    var all = state.current ? getPhotos(state.current) : [];
+    var visible = [];
+    all.forEach(function (src, i) {
+      if (state.removedPhotos.indexOf(src) < 0) visible.push({ src: src, kind: 'saved', index: i });
+    });
+    state.pendingPhotos.forEach(function (src, i) { visible.push({ src: src, kind: 'pending', index: i }); });
+    state.visiblePhotos = visible;
+
+    $('photoCount').textContent = visible.length ? '（' + visible.length + ' 张）' : '';
+    if (!visible.length) { box.innerHTML = '<span class="photo-empty">暂无照片</span>'; return; }
+    box.innerHTML = visible.map(function (p, i) {
+      return '<div class="admin-photo' + (p.kind === 'pending' ? ' pending' : '') + '" data-visible-index="' + i + '">' +
+        '<img src="' + escHtml(p.src) + '" alt="菜品照片 ' + (i + 1) + '">' +
+        '<button type="button" class="photo-remove" data-remove-photo="' + i + '" aria-label="移除第 ' + (i + 1) + ' 张">✕</button>' +
+        (i === 0 ? '<span class="photo-cover">封面</span>' : '') + '</div>';
+    }).join('');
   }
   function fillForm() {
     var r = state.current;
@@ -118,12 +197,14 @@
     r.name = $('fName').value.trim() || '未命名菜品';
     r.category = $('fCategory').value;
     r.description = $('fDesc').value.trim();
+    r.photos = getPhotos(r);
+    r.photo = r.photos[0] || '';
     saveDraft();
   }
   function selectRecipe(id) {
     syncFormToData();
     state.current = state.data.recipes.find(function (r) { return r.id === id; }) || null;
-    state.pendingPhoto = null;
+    state.pendingPhotos = []; state.removedPhotos = [];
     fillForm(); renderList(); saveDraft();
   }
 
@@ -149,30 +230,60 @@
       reader.readAsDataURL(file);
     });
   }
-  function stagePhoto(file) {
+  function stagePhotos(files) {
     if (!state.current) { toast('请先选中或新增一道菜'); return; }
-    if (isHeic(file)) toast('iPhone 的 HEIC 照片可能无法预览，请在相册里选「兼容 JPEG」或重新拍照', 5000);
+    var list = Array.prototype.slice.call(files || []).filter(function (f) {
+      return /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|gif)$/i.test(f.name || '');
+    });
+    if (!list.length) { toast('请选择图片文件'); return; }
+    if (list.some(isHeic)) toast('iPhone 的 HEIC 照片可能无法预览，请在相册里选「兼容 JPEG」或重新拍照', 5000);
     var label = $('btnGalleryPhoto'), old = label.textContent;
     label.textContent = '处理中…';
-    compressImage(file).then(function (dataUrl) {
+    Promise.all(list.map(function (f) { return compressImage(f); })).then(function (dataUrls) {
       label.textContent = old;
-      state.pendingPhoto = dataUrl; renderPhotoPreview(); saveDraft();
-      toast('照片已就绪，点「保存到 GitHub」后上传');
+      state.pendingPhotos = state.pendingPhotos.concat(dataUrls);
+      renderPhotoPreview(); saveDraft();
+      toast('已添加 ' + dataUrls.length + ' 张，点「保存到 GitHub」后上传', 3200);
     }).catch(function (e) {
       label.textContent = old;
       toast(e.message === 'decode-failed' ? '这张图片无法预览（HEIC 请转 JPEG）' : '读取图片失败，请重试', 4500);
     });
   }
+  function removeVisiblePhoto(idx) {
+    var p = state.visiblePhotos[idx]; if (!p) return;
+    if (p.kind === 'pending') state.pendingPhotos.splice(p.index, 1);
+    else {
+      var src = state.current ? getPhotos(state.current)[p.index] : null;
+      if (src && state.removedPhotos.indexOf(src) < 0) state.removedPhotos.push(src);
+    }
+    renderPhotoPreview(); saveDraft();
+    toast('已移除，记得点「保存到 GitHub」');
+  }
   function uploadPendingPhotos() {
-    if (!state.pendingPhoto || !state.current) return Promise.resolve();
+    if (!state.current) return Promise.resolve();
     var dish = state.current;
+    var kept = getPhotos(dish).filter(function (src) { return state.removedPhotos.indexOf(src) < 0; });
+    var pending = state.pendingPhotos.slice();
     var safe = String(dish.name || 'dish').replace(/[^\w\u4e00-\u9fa5-]/g, '_').slice(0, 40);
-    var path = 'assets/food/' + safe + '-' + Date.now() + '.jpg';
-    return GitHub.putImage(path, state.pendingPhoto, '上传照片：' + dish.name).then(function (res) {
-      if (!res.ok) throw new Error('照片上传失败：' + res.error);
-      dish.photo = path;
-      state.pendingPhoto = null;
-      try { localStorage.removeItem(PHOTO_KEY); } catch (e) { /* noop */ }
+    var stamp = Date.now();
+    var chain = Promise.resolve(), uploaded = [];
+
+    pending.forEach(function (dataUrl, i) {
+      chain = chain.then(function () {
+        var path = 'assets/food/' + safe + '-' + stamp + '-' + (i + 1) + '.jpg';
+        return GitHub.putImage(path, dataUrl, '上传照片：' + dish.name + ' ' + (i + 1) + '/' + pending.length)
+          .then(function (res) {
+            if (!res.ok) throw new Error('照片上传失败：' + res.error);
+            uploaded.push(path);
+          });
+      });
+    });
+
+    return chain.then(function () {
+      dish.photos = kept.concat(uploaded);
+      dish.photo = dish.photos[0] || '';
+      state.pendingPhotos = []; state.removedPhotos = [];
+      try { localStorage.removeItem(PHOTO_KEY); localStorage.removeItem(LEGACY_PHOTO_KEY); } catch (e) { /* noop */ }
     });
   }
 
@@ -218,9 +329,11 @@
     });
   }
   function applyLoaded(json) {
-    state.data = json; state.current = null; state.pendingPhoto = null;
+    ensureDataShape(json);
+    state.data = json; state.current = null;
+    state.pendingPhotos = []; state.removedPhotos = [];
     Store.saveCache(json); localStorage.removeItem(DRAFT_KEY);
-    renderCategoryOptions(); renderList(); fillForm();
+    renderCategoryOptions(); renderCategoryManager(); renderList(); fillForm();
     toast('已从仓库重新加载');
   }
 
@@ -261,12 +374,12 @@
       var r = {
         id: 'dish_' + Date.now(), name: '新菜品',
         category: (state.data.categories[0] || {}).id || 'signature',
-        emoji: '🍽️', photo: '', color: '#C0392B', description: '',
+        emoji: '🍽️', photo: '', photos: [], color: '#C0392B', description: '',
         ingredients: [], steps: [], tags: [], recommended: false,
         order: state.data.recipes.length + 1, rating: 0, editedAt: ''
       };
       state.data.recipes.push(r);
-      state.current = r; state.pendingPhoto = null;
+      state.current = r; state.pendingPhotos = []; state.removedPhotos = [];
       fillForm(); renderList(); saveDraft();
       $('fName').focus(); $('fName').select();
       toast('已新增，填写后点保存到 GitHub');
@@ -274,31 +387,35 @@
     $('btnDelete').onclick = function () {
       if (!state.current || !confirm('确定删除「' + state.current.name + '」？删除后仍需点保存才会生效。')) return;
       state.data.recipes = state.data.recipes.filter(function (r) { return r.id !== state.current.id; });
-      state.current = null; state.pendingPhoto = null;
+      state.current = null; state.pendingPhotos = []; state.removedPhotos = [];
       fillForm(); renderList(); saveDraft();
       toast('已从列表移除，记得点保存');
     };
-
     ['fName', 'fCategory', 'fDesc'].forEach(function (id) {
       $(id).addEventListener('input', syncFormToData);
       $(id).addEventListener('change', syncFormToData);
     });
 
+    $('btnCategory').onclick = function () {
+      renderCategoryManager();
+      $('catManager').hidden = !$('catManager').hidden;
+    };
+    $('catClose').onclick = function () { $('catManager').hidden = true; };
+    $('catSave').onclick = saveCategoryNames;
+
     $('btnChoosePhoto').onclick = function () { $('photoCapture').click(); };
     $('btnGalleryPhoto').onclick = function () { $('photoFile').click(); };
-    $('photoFile').addEventListener('change', function (e) {
-      if (e.target.files && e.target.files[0]) stagePhoto(e.target.files[0]);
-      e.target.value = '';
+    $('photoFile').addEventListener('change', function (e) { stagePhotos(e.target.files); e.target.value = ''; });
+    $('photoCapture').addEventListener('change', function (e) { stagePhotos(e.target.files); e.target.value = ''; });
+    $('photoPreview').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-remove-photo]');
+      if (btn) removeVisiblePhoto(Number(btn.getAttribute('data-remove-photo')));
     });
-    $('photoCapture').addEventListener('change', function (e) {
-      if (e.target.files && e.target.files[0]) stagePhoto(e.target.files[0]);
-      e.target.value = '';
-    });
-    $('btnRemovePhoto').onclick = function () {
+    $('btnRemovePhotos').onclick = function () {
       if (!state.current) return;
-      state.current.photo = ''; state.pendingPhoto = null;
+      state.removedPhotos = getPhotos(state.current).slice(); state.pendingPhotos = [];
       renderPhotoPreview(); saveDraft();
-      toast('已移除照片，记得点保存');
+      toast('已清空照片，记得点「保存到 GitHub」');
     };
     $('btnReload').onclick = reloadFromRepo;
     $('btnSave').onclick = saveToGithub;
@@ -312,11 +429,13 @@
     if (draft) {
       state.data = draft.data;
       state.current = state.data.recipes.find(function (r) { return r.id === draft.currentId; }) || null;
-      state.pendingPhoto = draft.pendingPhoto || null;
+      state.pendingPhotos = draft.pendingPhotos || [];
+      state.removedPhotos = draft.removedPhotos || [];
       toast('已恢复上次未保存的编辑');
     } else {
       state.data = JSON.parse(JSON.stringify(Store.data));
+      ensureDataShape(state.data);
     }
-    renderCategoryOptions(); renderList(); fillForm(); bindEvents();
+    renderCategoryOptions(); renderCategoryManager(); renderList(); fillForm(); bindEvents();
   });
 })();

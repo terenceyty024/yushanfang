@@ -4,7 +4,7 @@
 
   var ORDER_KEY = 'yushanfang_order_v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { category: '', search: '', order: {}, note: '' };
+  var state = { category: '', search: '', order: {}, note: '', gallery: { urls: [], index: 0 } };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -32,6 +32,37 @@
     var s = '';
     for (var i = 1; i <= 5; i++) s += '<span class="' + (i <= full ? '' : 'off') + '">★</span>';
     return '<span class="stars">' + s + '</span><span class="rating-num">' + (Number(rating) || 0).toFixed(1) + '</span>';
+  }
+
+  function detailHeroHtml(r, urls) {
+    var close = '<button class="detail-close" id="detailClose" aria-label="关闭">✕</button>';
+    if (!urls.length) return '<div class="detail-hero">' + photoStyle(r) + close + '</div>';
+    if (urls.length === 1) return '<div class="detail-hero">' + photoStyle(r) + close + '</div>';
+    var slides = urls.map(function (url, i) {
+      return '<img class="gallery-img' + (i === 0 ? ' active' : '') + '" src="' + esc(url) +
+        '" alt="' + esc(r.name) + ' 照片 ' + (i + 1) + '">';
+    }).join('');
+    var dots = urls.map(function (_, i) {
+      return '<button type="button" class="gallery-dot' + (i === 0 ? ' active' : '') +
+        '" data-gallery-dot="' + i + '" aria-label="第 ' + (i + 1) + ' 张"></button>';
+    }).join('');
+    return '<div class="detail-hero detail-gallery">' +
+      '<div class="gallery-track">' + slides + '</div>' +
+      '<button type="button" class="gallery-nav prev" data-gallery-prev aria-label="上一张">‹</button>' +
+      '<button type="button" class="gallery-nav next" data-gallery-next aria-label="下一张">›</button>' +
+      '<div class="gallery-dots">' + dots + '</div>' +
+      '<span class="gallery-count">1/' + urls.length + '</span>' + close + '</div>';
+  }
+  function setGalleryIndex(i) {
+    var g = state.gallery;
+    if (!g || g.urls.length < 2) return;
+    g.index = (i + g.urls.length) % g.urls.length;
+    var track = document.querySelector('.gallery-track');
+    if (track) track.style.transform = 'translateX(-' + (g.index * 100) + '%)';
+    var count = document.querySelector('.gallery-count');
+    if (count) count.textContent = (g.index + 1) + '/' + g.urls.length;
+    var dots = document.querySelectorAll('.gallery-dot');
+    Array.prototype.forEach.call(dots, function (d, j) { d.classList.toggle('active', j === g.index); });
   }
 
   /* ---------- 本地持久化 ---------- */
@@ -147,8 +178,9 @@
   function openDetail(id) {
     var r = Store.getRecipe(id); if (!r) return;
     var q = qtyOf(id);
-    $('detailModal').innerHTML =
-      '<div class="detail-hero">' + photoStyle(r) + '<button class="detail-close" id="detailClose">✕</button></div>' +
+    var urls = Store.photoUrls(r);
+    state.gallery = { urls: urls, index: 0 };
+    $('detailModal').innerHTML = detailHeroHtml(r, urls) +
       '<div class="detail-content">' +
       '<div class="detail-title"><h2>' + esc(r.name) + '</h2></div>' +
       '<p class="detail-desc">' + esc(r.description || '') + '</p>' +
@@ -161,7 +193,10 @@
       '</div>';
     $('detailMask').hidden = false; $('detailModal').hidden = false;
   }
-  function closeDetail() { $('detailMask').hidden = true; $('detailModal').hidden = true; }
+  function closeDetail() {
+    $('detailMask').hidden = true; $('detailModal').hidden = true;
+    state.gallery = { urls: [], index: 0 };
+  }
   function refreshDetailQty(id) { var el = $('detailQtyNum'); if (el) el.textContent = qtyOf(id); }
 
   /* ---------- 清单文本 / 分享 ---------- */
@@ -365,11 +400,31 @@
     $('detailMask').onclick = closeDetail;
     $('detailModal').addEventListener('click', function (e) {
       if (e.target.id === 'detailClose' || e.target.id === 'detailClose2') { closeDetail(); return; }
+      var prev = e.target.closest('[data-gallery-prev]');
+      var next = e.target.closest('[data-gallery-next]');
+      var dot = e.target.closest('[data-gallery-dot]');
+      if (prev) { setGalleryIndex(state.gallery.index - 1); return; }
+      if (next) { setGalleryIndex(state.gallery.index + 1); return; }
+      if (dot) { setGalleryIndex(Number(dot.getAttribute('data-gallery-dot'))); return; }
       var p = e.target.closest('[data-dplus]'), m = e.target.closest('[data-dminus]'), a = e.target.closest('[data-dadd]');
       if (p) { var id = p.getAttribute('data-dplus'); changeQty(id, 1); refreshDetailQty(id); }
       else if (m) { var id2 = m.getAttribute('data-dminus'); changeQty(id2, -1); refreshDetailQty(id2); }
       else if (a) { changeQty(a.getAttribute('data-dadd'), 1); toast('已加入点菜'); closeDetail(); openDrawer(); }
     });
+    var touchX = null, touchY = null;
+    $('detailModal').addEventListener('touchstart', function (e) {
+      if (!state.gallery || state.gallery.urls.length < 2) return;
+      touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+    }, { passive: true });
+    $('detailModal').addEventListener('touchend', function (e) {
+      if (touchX === null || !state.gallery || state.gallery.urls.length < 2) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        setGalleryIndex(state.gallery.index + (dx < 0 ? 1 : -1));
+      }
+      touchX = null; touchY = null;
+    }, { passive: true });
     $('shareMask').addEventListener('click', function (e) { if (e.target.id === 'shareMask') closeShare(); });
     $('shareModal').addEventListener('click', function (e) {
       if (e.target.id === 'shareClose') closeShare();

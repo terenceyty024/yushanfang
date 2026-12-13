@@ -46,7 +46,17 @@
         <input id="adminSearch" class="list-search" placeholder="🔍 搜索菜名">
         <div class="list-actions">
           <button class="btn btn-sm btn-primary" id="btnAdd">＋ 新增菜品</button>
+          <button class="btn btn-sm" id="btnCategory">✏️ 分类改名</button>
           <button class="btn btn-sm" id="btnReload">刷新</button>
+        </div>
+        <div class="cat-manager" id="catManager" hidden>
+          <div class="cat-manager-head">
+            <strong>分类名称</strong>
+            <button class="btn btn-sm btn-ghost" id="catClose">收起</button>
+          </div>
+          <p class="hint">只改显示名称，分类 ID 不变；已有菜品会自动跟随。改完点「保存分类名」，再点右下角「保存到 GitHub」。</p>
+          <div id="catNameList"></div>
+          <button class="btn btn-sm btn-primary" id="catSave">保存分类名</button>
         </div>
         <div class="recipe-list" id="recipeList"></div>
       </aside>
@@ -58,16 +68,16 @@
         </div>
 
         <div class="field">
-          <label>菜品照片</label>
+          <label>菜品照片 <span class="muted" id="photoCount"></span></label>
           <div class="photo-row">
-            <div class="photo-preview" id="photoPreview"><span>暂无照片</span></div>
+            <div class="photo-grid" id="photoPreview"><span class="photo-empty">暂无照片</span></div>
             <div class="photo-actions">
-              <input type="file" id="photoFile" accept="image/*" hidden>
+              <input type="file" id="photoFile" accept="image/*" multiple hidden>
               <input type="file" id="photoCapture" accept="image/*" capture="environment" hidden>
               <button class="btn btn-sm" id="btnChoosePhoto">📷 拍照</button>
-              <button class="btn btn-sm" id="btnGalleryPhoto">🖼️ 相册选图</button>
-              <button class="btn btn-sm btn-danger" id="btnRemovePhoto">移除</button>
-              <p class="hint">选图后先本地预览，点下方「保存到 GitHub」时一起上传。</p>
+              <button class="btn btn-sm" id="btnGalleryPhoto">🖼️ 相册选图（可多选）</button>
+              <button class="btn btn-sm btn-danger" id="btnRemovePhotos">清空照片</button>
+              <p class="hint">第一张作为菜品封面。选图后先本地预览，点下方「保存到 GitHub」时一起上传；每张照片右上角可单独移除。</p>
             </div>
           </div>
         </div>
