@@ -1145,6 +1145,25 @@
       "order": 54,
       "rating": 0,
       "editedAt": ""
+    },
+    {
+      "id": "dish_1797160870174",
+      "name": "泰式酸辣生腌斑节虾",
+      "category": "cat_mxlqig7mjt",
+      "emoji": "🍽️",
+      "photo": "assets/food/泰式酸辣生腌斑节虾-1797160891016-1.jpg",
+      "photos": [
+        "assets/food/泰式酸辣生腌斑节虾-1797160891016-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 55,
+      "rating": 0,
+      "editedAt": ""
     }
   ]
 }
