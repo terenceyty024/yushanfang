@@ -160,8 +160,11 @@
     var ids = Object.keys(state.order).filter(function (id) { return state.order[id] > 0; });
     $('cartList').innerHTML = ids.length ? ids.map(function (id) {
       var r = Store.getRecipe(id); if (!r) return '';
+      var cover = Store.photoUrl(r);
       return '<div class="cart-item">' +
-        '<div class="cart-item-emoji">' + esc(r.emoji || '🍽️') + '</div>' +
+        (cover
+          ? '<div class="cart-item-thumb"><img src="' + esc(cover) + '" alt="菜品照片"></div>'
+          : '<div class="cart-item-thumb placeholder">' + esc(r.emoji || '🍽️') + '</div>') +
         '<div class="cart-item-main"><div class="cart-item-name">' + esc(r.name) + '</div>' +
         '<div class="cart-item-meta">' + esc(r.description || '') + '</div></div>' +
         '<div class="qty-ctrl"><button data-minus="' + esc(id) + '" aria-label="减少">−</button>' +

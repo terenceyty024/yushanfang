@@ -139,9 +139,12 @@
     });
     $('recipeCount').textContent = '(' + list.length + (list.length !== state.data.recipes.length ? '/' + state.data.recipes.length : '') + ')';
     $('recipeList').innerHTML = list.length ? list.map(function (r) {
-      var n = getPhotos(r).length;
+      var photos = getPhotos(r);
+      var n = photos.length;
       return '<div class="recipe-item' + (state.current && state.current.id === r.id ? ' active' : '') + '" data-id="' + escHtml(r.id) + '">' +
-        '<span class="e">' + (r.emoji || '🍽️') + '</span>' +
+        (photos.length
+          ? '<span class="e"><img src="' + escHtml(photos[0]) + '" alt="菜品照片"></span>'
+          : '<span class="e placeholder">' + (r.emoji || '🍽️') + '</span>') +
         '<span class="n"><strong>' + escHtml(r.name) + '</strong><small>' + escHtml(catName(r.category)) +
         (n ? ' · 📷' + n : '') + '</small></span></div>';
     }).join('') : '<p class="hint" style="padding:14px">没有匹配的菜</p>';

@@ -179,7 +179,8 @@ body { padding-bottom: calc(118px + var(--safe-bottom)); background: #fff; }
 .btn-row .btn { flex: 1; font-size: 12px; padding: 9px 8px; }
 
 .cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
-.cart-item-emoji { width: 44px; height: 44px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--purple-soft); }
+.cart-item-thumb { width: 44px; height: 44px; border-radius: 10px; flex: none; overflow: hidden; background: var(--purple-soft); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.cart-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cart-item-main { flex: 1; min-width: 0; }
 .cart-item-name { font-weight: 700; font-size: 14px; }
 .cart-item-meta { font-size: 11px; color: var(--muted); }
