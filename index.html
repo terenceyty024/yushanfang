@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- 顶部插画横幅 -->
-  <div class="hero-banner">
+  <!-- 顶部插画横幅（点击看完整大图） -->
+  <div class="hero-banner" id="heroBanner" role="button" tabindex="0" title="点击查看完整图片">
     <img src="assets/banner.jpg" alt="御膳房">
     <button class="admin-fab" id="adminLink" title="菜谱管理" aria-label="菜谱管理">⚙</button>
   </div>
@@ -104,6 +104,13 @@
   <!-- 分享 / 图片弹窗 -->
   <div class="mask" id="shareMask" hidden></div>
   <section class="share-modal" id="shareModal" hidden aria-label="分享菜单"></section>
+
+  <!-- 横幅大图查看 -->
+  <div class="mask" id="bannerMask" hidden></div>
+  <div class="banner-viewer" id="bannerViewer" hidden aria-label="查看完整图片">
+    <button class="banner-viewer-close" id="bannerViewerClose" aria-label="关闭">✕</button>
+    <img src="assets/banner.jpg" alt="御膳房完整图片">
+  </div>
 
   <script src="js/store.js"></script>
   <script src="js/app.js"></script>
