@@ -9,8 +9,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon.svg">
-  <link rel="stylesheet" href="css/common.css?v=9">
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="stylesheet" href="css/common.css?v=10">
+  <link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
   <!-- 顶部插画横幅（点击看完整大图） -->
@@ -102,6 +102,12 @@
   <div class="mask" id="detailMask" hidden></div>
   <section class="detail-modal" id="detailModal" hidden aria-label="菜品详情"></section>
 
+  <!-- 长按菜系标签后手动调整 -->
+  <div class="mask" id="cuisinePickerMask" hidden></div>
+  <section class="cuisine-picker" id="cuisinePicker" hidden aria-label="调整菜品菜系">
+    <div class="cuisine-picker-body" id="cuisinePickerBody"></div>
+  </section>
+
   <!-- 分享 / 图片弹窗 -->
   <div class="mask" id="shareMask" hidden></div>
   <section class="share-modal" id="shareModal" hidden aria-label="分享菜单"></section>
@@ -113,10 +119,10 @@
     <img src="assets/banner.jpg" alt="御膳房完整图片">
   </div>
 
-  <script src="js/store.js?v=9"></script>
-  <script src="js/github.js?v=9"></script>
-  <script src="js/sort.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/sw-register.js?v=9"></script>
+  <script src="js/store.js?v=10"></script>
+  <script src="js/github.js?v=10"></script>
+  <script src="js/sort.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
+  <script src="js/sw-register.js?v=10"></script>
 </body>
 </html>

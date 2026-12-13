@@ -11,6 +11,7 @@
     var idAttr = opts.idAttr;
     var onEnd = opts.onEnd || function () {};
     var pressMs = opts.pressMs || 450;
+    var ignoreSel = opts.ignoreSelector || null;
 
     var pressTimer = null, dragEl = null, dragging = false;
     var startX = 0, startY = 0, suppressed = false;
@@ -37,6 +38,8 @@
       if (e.button && e.button !== 0) return;
       var item = e.target.closest(sel);
       if (!item) return;
+      // 某些子元素有自己的长按交互（例如菜系标签编辑），不启动拖动
+      if (ignoreSel && e.target.closest(ignoreSel)) return;
       dragEl = item; startX = e.clientX; startY = e.clientY;
       pressTimer = setTimeout(beginDrag, pressMs);
     });

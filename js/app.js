@@ -3,8 +3,13 @@
   'use strict';
 
   var ORDER_KEY = 'yushanfang_order_v1';
+  var CUISINE_FIX_KEY = 'yushanfang_cuisine_fix_v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { category: '', search: '', cuisine: '', order: {}, note: '', gallery: { urls: [], index: 0 } };
+  var state = {
+    category: '', search: '', cuisine: '', order: {}, note: '',
+    gallery: { urls: [], index: 0 }, detailId: '', pickerRecipeId: ''
+  };
+  var pickerSuppressUntil = 0; // 弹窗刚出现时吞掉同一次手势的 click，避免误选
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -33,7 +38,7 @@
   function cuisineTagHtml(r) {
     var c = cuisineInfo(r.cuisine);
     if (!c) return '';
-    return '<span class="cuisine-tag" style="--tag-color:' + esc(c.color || '#8b6fb0') + '">' +
+    return '<span class="cuisine-tag cuisine-tag-edit" data-cuisine-tag="' + esc(r.id) + '" title="长按可修改菜系" style="--tag-color:' + esc(c.color || '#8b6fb0') + '">' +
       '<span class="ct-emoji">' + esc(c.emoji || '') + '</span>' + esc(c.name) + '</span>';
   }
 
@@ -80,6 +85,43 @@
     try { localStorage.setItem(ORDER_KEY, JSON.stringify({ order: state.order, note: state.note })); }
     catch (e) { /* noop */ }
   }
+
+  /* ---------- 菜系手动修正 ---------- */
+  function applyCuisineFix() {
+    var fixes = null;
+    try { fixes = JSON.parse(localStorage.getItem(CUISINE_FIX_KEY) || 'null'); } catch (e) { fixes = null; }
+    if (!fixes || typeof fixes !== 'object') return;
+    Store.recipes.forEach(function (r) {
+      if (fixes[r.id] && cuisineInfo(fixes[r.id])) r.cuisine = fixes[r.id];
+    });
+  }
+  function saveCuisineFix(id, cuisineId) {
+    var fixes = {};
+    try { fixes = JSON.parse(localStorage.getItem(CUISINE_FIX_KEY) || 'null') || {}; } catch (e) { fixes = {}; }
+    fixes[id] = cuisineId;
+    try { localStorage.setItem(CUISINE_FIX_KEY, JSON.stringify(fixes)); } catch (e) { /* noop */ }
+  }
+  function syncCuisineToGithub(recipeId, cuisineId, dishName, cuisineName) {
+    if (typeof GitHub === 'undefined' || !GitHub.isConfigured()) {
+      toast('已保存到本机；同步到其他设备请在管理后台配置 GitHub 连接', 4500);
+      return;
+    }
+    GitHub.getFile('data/recipes.json').then(function (res) {
+      if (!res.ok) throw new Error(res.error);
+      var json = JSON.parse(res.text);
+      var target = (json.recipes || []).filter(function (x) { return x.id === recipeId; })[0];
+      if (!target) throw new Error('线上未找到这道菜');
+      target.cuisine = cuisineId;
+      return GitHub.putTextWithSha('data/recipes.json', JSON.stringify(json, null, 2),
+        '修正菜系：' + dishName + ' → ' + cuisineName, res.sha);
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.error);
+      toast('菜系已更新并同步到 GitHub', 3200);
+    }).catch(function (e) {
+      toast('本机已更新（云端同步失败：' + e.message + '）', 5000);
+    });
+  }
+
   function qtyOf(id) { return state.order[id] || 0; }
   function totalQty() {
     return Object.keys(state.order).reduce(function (n, id) { return n + (state.order[id] || 0); }, 0);
@@ -200,6 +242,7 @@
     var q = qtyOf(id);
     var urls = Store.photoUrls(r);
     state.gallery = { urls: urls, index: 0 };
+    state.detailId = id;
     $('detailModal').innerHTML = detailHeroHtml(r, urls) +
       '<div class="detail-content">' +
       '<div class="detail-title"><h2>' + esc(r.name) + '</h2></div>' +
@@ -215,9 +258,75 @@
   }
   function closeDetail() {
     $('detailMask').hidden = true; $('detailModal').hidden = true;
-    state.gallery = { urls: [], index: 0 };
+    state.gallery = { urls: [], index: 0 }; state.detailId = '';
   }
   function refreshDetailQty(id) { var el = $('detailQtyNum'); if (el) el.textContent = qtyOf(id); }
+
+  /* ---------- 长按菜系标签 → 手动调整 ---------- */
+  function openCuisinePicker(recipeId) {
+    var r = Store.getRecipe(recipeId); if (!r) return;
+    state.pickerRecipeId = recipeId;
+    var list = (Store.cuisines || []).map(function (c) {
+      var active = c.id === r.cuisine;
+      return '<button type="button" class="cuisine-picker-item' + (active ? ' active' : '') +
+        '" data-pick-cuisine="' + esc(c.id) + '" style="--tag-color:' + esc(c.color || '#8b6fb0') + '">' +
+        '<span class="ct-emoji">' + esc(c.emoji || '') + '</span>' +
+        '<span class="cp-name">' + esc(c.name) + '</span>' +
+        '<span class="cp-current">' + (active ? '当前' : '') + '</span></button>';
+    }).join('');
+    $('cuisinePickerBody').innerHTML =
+      '<div class="cuisine-picker-head">调整「' + esc(r.name) + '」的菜系</div>' +
+      '<div class="cuisine-picker-list">' + list + '</div>' +
+      '<button type="button" class="cuisine-picker-cancel" id="cuisinePickerCancel">取消</button>';
+    $('cuisinePickerMask').hidden = false; $('cuisinePicker').hidden = false;
+    pickerSuppressUntil = Date.now() + 350;
+    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
+  }
+  function closeCuisinePicker() {
+    $('cuisinePickerMask').hidden = true; $('cuisinePicker').hidden = true;
+    state.pickerRecipeId = '';
+  }
+  function chooseCuisine(cuisineId) {
+    var id = state.pickerRecipeId;
+    closeCuisinePicker();
+    var r = Store.getRecipe(id), c = cuisineInfo(cuisineId);
+    if (!r || !c || r.cuisine === cuisineId) return;
+    r.cuisine = cuisineId;
+    saveCuisineFix(id, cuisineId);
+    renderCuisineFilter(); renderMenu();
+    if (state.detailId === id && !$('detailModal').hidden) openDetail(id);
+    toast('「' + r.name + '」已改为' + c.name);
+    syncCuisineToGithub(id, cuisineId, r.name, c.name);
+  }
+  function enableCuisineEdit() {
+    if (!window.PointerEvent) return;
+    var timer = null, target = null, startX = 0, startY = 0;
+    function down(e) {
+      if (e.button && e.button !== 0) return;
+      var tag = e.target.closest('.cuisine-tag-edit');
+      if (!tag) return;
+      target = tag; startX = e.clientX; startY = e.clientY;
+      timer = setTimeout(function () {
+        if (!target) return;
+        var id = target.getAttribute('data-cuisine-tag');
+        target = null; timer = null;
+        openCuisinePicker(id);
+      }, 480);
+    }
+    function move(e) {
+      if (!target) return;
+      if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) {
+        clearTimeout(timer); timer = null; target = null;
+      }
+    }
+    function up() { clearTimeout(timer); timer = null; target = null; }
+    [$('menuGrid'), $('detailModal')].forEach(function (el) {
+      if (el) el.addEventListener('pointerdown', down);
+    });
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
 
   /* ---------- 清单文本 / 分享 ---------- */
   function orderedRecipes() {
@@ -420,6 +529,7 @@
     });
     LongPressSort({
       container: $('menuGrid'), itemSelector: '.dish-card', idAttr: 'data-id',
+      ignoreSelector: '.cuisine-tag-edit',
       onEnd: function (ids) {
         var catById = {}, currentCat = '';
         Array.prototype.forEach.call($('menuGrid').children, function (el) {
@@ -503,6 +613,7 @@
     };
 
     $('menuGrid').addEventListener('click', function (e) {
+      if (Date.now() < pickerSuppressUntil) { e.preventDefault(); e.stopPropagation(); return; }
       var add = e.target.closest('[data-add]');
       if (add) { changeQty(add.getAttribute('data-add'), 1); return; }
       var card = e.target.closest('.dish-card');
@@ -583,9 +694,18 @@
       });
     });
 
+    $('cuisinePickerMask').onclick = closeCuisinePicker;
+    $('cuisinePicker').addEventListener('click', function (e) {
+      if (Date.now() < pickerSuppressUntil) return;
+      if (e.target.id === 'cuisinePickerCancel') { closeCuisinePicker(); return; }
+      var btn = e.target.closest('[data-pick-cuisine]');
+      if (btn) chooseCuisine(btn.getAttribute('data-pick-cuisine'));
+    });
+
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('bannerViewer').hidden) closeBanner();
+      if (!$('cuisinePicker').hidden) closeCuisinePicker();
+      else if (!$('bannerViewer').hidden) closeBanner();
       else if (!$('shareModal').hidden) closeShare();
       else if (!$('detailModal').hidden) closeDetail();
       else if (!$('cartDrawer').hidden) closeDrawer();
@@ -595,7 +715,9 @@
   /* ---------- 启动 ---------- */
   Store.init().then(function () {
     applyLocalSort();
-    renderMeta(); renderTabs(); renderCuisineFilter(); renderMenu(); loadOrder(); bindEvents(); enableSorting(); syncTabOnScroll();
+    applyCuisineFix();
+    if (typeof GitHub !== 'undefined' && typeof GitHub.loadConfig === 'function') GitHub.loadConfig();
+    renderMeta(); renderTabs(); renderCuisineFilter(); renderMenu(); loadOrder(); bindEvents(); enableSorting(); enableCuisineEdit(); syncTabOnScroll();
     $('cartBadge').textContent = totalQty();
     applyIncomingHash();
   });
