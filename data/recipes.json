@@ -62,13 +62,6 @@
       "emoji": "🍽️",
       "color": "#8b6fb0",
       "desc": ""
-    },
-    {
-      "id": "cat_mxlqrd1p5a",
-      "name": "家宴大合集",
-      "emoji": "🏠",
-      "color": "#8b6fb0",
-      "desc": ""
     }
   ],
   "cuisines": [
@@ -1181,6 +1174,25 @@
       "tags": [],
       "recommended": false,
       "order": 56,
+      "rating": 0,
+      "editedAt": ""
+    },
+    {
+      "id": "dish_1797161119894",
+      "name": "甜龙笋刺身佐柚子醋",
+      "category": "cat_mxlqig7mjt",
+      "emoji": "🍽️",
+      "photo": "assets/food/甜龙笋刺身佐柚子醋-1797161151898-1.jpg",
+      "photos": [
+        "assets/food/甜龙笋刺身佐柚子醋-1797161151898-1.jpg"
+      ],
+      "color": "#C0392B",
+      "description": "",
+      "ingredients": [],
+      "steps": [],
+      "tags": [],
+      "recommended": false,
+      "order": 57,
       "rating": 0,
       "editedAt": ""
     }
