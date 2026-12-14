@@ -124,6 +124,54 @@
         '/contents/' + path, { method: 'PUT', body: body });
     },
 
+    // 一次提交多个文件：多张照片 + JSON 只产生一个 commit，避免逐个排队和版本号冲突
+    // files: [{ path:'assets/food/x.jpg', content:'<base64>' }, ...]
+    commitFiles: function (files, message) {
+      var self = this, c = this.config || {};
+      var branch = c.branch || 'main';
+      var base = '/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo);
+      var headSha = '', baseTree = '';
+      return self.request(base + '/git/ref/heads/' + branch).then(function (r) {
+        if (!r.ok) throw new Error(r.error || '读取分支失败');
+        headSha = r.data.object.sha;
+        return self.request(base + '/git/commits/' + headSha);
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.error || '读取提交失败');
+        baseTree = r.data.tree.sha;
+        var chain = Promise.resolve(), tree = [];
+        (files || []).forEach(function (f) {
+          chain = chain.then(function () {
+            return self.request(base + '/git/blobs', {
+              method: 'POST', body: { content: f.content, encoding: 'base64' }
+            }).then(function (br) {
+              if (!br.ok) throw new Error(br.error || '写入文件失败：' + f.path);
+              tree.push({ path: f.path, mode: '100644', type: 'blob', sha: br.data.sha });
+            });
+          });
+        });
+        return chain.then(function () { return tree; });
+      }).then(function (tree) {
+        return self.request(base + '/git/trees', {
+          method: 'POST', body: { base_tree: baseTree, tree: tree }
+        });
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.error || '创建文件树失败');
+        return self.request(base + '/git/commits', {
+          method: 'POST',
+          body: { message: message || '批量更新', tree: r.data.sha, parents: [headSha] }
+        });
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.error || '创建提交失败');
+        var newSha = r.data.sha;
+        return self.request(base + '/git/refs/heads/' + branch, {
+          method: 'PATCH', body: { sha: newSha, force: false }
+        }).then(function (rr) {
+          if (!rr.ok) throw new Error(rr.error || '更新分支失败（可能有并发提交，请重试）');
+          return { ok: true, sha: newSha };
+        });
+      });
+    },
+
     // dataUrl: 'data:image/jpeg;base64,xxxx'
     putImage: function (path, dataUrl, message) {
       var c = this.config || {};

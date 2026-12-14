@@ -58,6 +58,16 @@
       r.photo = r.photos[0] || '';
     });
   }
+  function stampOf(data) {
+    var m = data && data.meta ? data.meta : {};
+    var n = Date.parse(m.savedAt || m.updatedAt || '');
+    return isNaN(n) ? 0 : n;
+  }
+  function utf8B64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
 
   /* ---------- 草稿 ---------- */
   function saveDraft() {
@@ -323,31 +333,17 @@
     renderPhotoPreview(); saveDraft();
     toast('已移除，记得点「保存到 GitHub」');
   }
-  function uploadPendingPhotos() {
-    if (!state.current) return Promise.resolve();
+  // 只把待传照片整理成文件列表，真正上传与 JSON 合并为一次提交
+  function collectPendingFiles() {
+    if (!state.current) return [];
     var dish = state.current;
-    var kept = getPhotos(dish).filter(function (src) { return state.removedPhotos.indexOf(src) < 0; });
-    var pending = state.pendingPhotos.slice();
     var safe = String(dish.name || 'dish').replace(/[^\w\u4e00-\u9fa5-]/g, '_').slice(0, 40);
     var stamp = Date.now();
-    var chain = Promise.resolve(), uploaded = [];
-
-    pending.forEach(function (dataUrl, i) {
-      chain = chain.then(function () {
-        var path = 'assets/food/' + safe + '-' + stamp + '-' + (i + 1) + '.jpg';
-        return GitHub.putImage(path, dataUrl, '上传照片：' + dish.name + ' ' + (i + 1) + '/' + pending.length)
-          .then(function (res) {
-            if (!res.ok) throw new Error('照片上传失败：' + res.error);
-            uploaded.push(path);
-          });
-      });
-    });
-
-    return chain.then(function () {
-      dish.photos = kept.concat(uploaded);
-      dish.photo = dish.photos[0] || '';
-      state.pendingPhotos = []; state.removedPhotos = [];
-      try { localStorage.removeItem(PHOTO_KEY); localStorage.removeItem(LEGACY_PHOTO_KEY); } catch (e) { /* noop */ }
+    return state.pendingPhotos.slice().map(function (dataUrl, i) {
+      return {
+        path: 'assets/food/' + safe + '-' + stamp + '-' + (i + 1) + '.jpg',
+        content: String(dataUrl).split(',')[1] || ''
+      };
     });
   }
 
@@ -357,27 +353,51 @@
     syncFormToData();
     if (!GitHub.isConfigured()) { toast('请先展开「连接设置」配置 GitHub', 4500); return; }
     var btn = $('btnSave'), oldLabel = btn.textContent;
-    btn.textContent = '提交中…'; btn.disabled = true; $('saveTip').textContent = '正在处理照片…';
-    uploadPendingPhotos().then(function () {
-      var text = JSON.stringify(state.data, null, 2);
-      $('saveTip').textContent = '正在提交…';
-      return GitHub.getFile('data/recipes.json').then(function (r) {
-        if (!r.ok && r.status !== 404) throw new Error(r.error);
-        return GitHub.putTextWithSha('data/recipes.json', text,
-          '更新菜品与分类：Yan&Yao Bistro', r.ok ? r.sha : null);
-      });
+    btn.textContent = '检查中…'; btn.disabled = true; $('saveTip').textContent = '正在核对线上版本…';
+    var dish = state.current;
+    var kept = getPhotos(dish).filter(function (src) { return state.removedPhotos.indexOf(src) < 0; });
+    var files = collectPendingFiles();
+
+    GitHub.getFile('data/recipes.json').then(function (remote) {
+      if (remote.ok) {
+        var online = null;
+        try { online = JSON.parse(remote.text); } catch (e) { online = null; }
+        // 线上比本机新：说明别人刚存过，直接写回会覆盖对方的菜，先阻止
+        if (online && stampOf(online) > stampOf(state.data)) {
+          throw new Error('仓库里有更新的版本（' + (online.meta.savedAt || online.meta.updatedAt || '未知时间') +
+            '），请先点「从仓库重新加载」再保存，避免覆盖别人的菜');
+        }
+      } else if (remote.status !== 404) {
+        throw new Error(remote.error || '读取线上版本失败');
+      }
+      var stamp = new Date().toISOString();
+      state.data.meta = state.data.meta || {};
+      state.data.meta.savedAt = stamp;
+      state.data.meta.updatedAt = stamp;
+      dish.photos = kept.concat(files.map(function (f) { return f.path; }));
+      dish.photo = dish.photos[0] || '';
+      var json = JSON.stringify(state.data, null, 2);
+      files.push({ path: 'data/recipes.json', content: utf8B64(json) });
+      btn.textContent = '提交中…'; $('saveTip').textContent = '正在一次提交照片和菜谱…';
+      return GitHub.commitFiles(files, '更新菜品：' + (dish.name || '未命名') + ' · Yan&Yao Bistro');
     }).then(function (res) {
       btn.textContent = oldLabel; btn.disabled = false;
-      if (!res.ok) { $('saveTip').textContent = '保存失败：' + res.error; toast('保存失败：' + res.error, 5000); return; }
+      if (!res.ok) throw new Error(res.error);
       $('saveTip').textContent = '已提交 · ' + new Date().toLocaleString('zh-CN');
-      localStorage.removeItem(DRAFT_KEY);
+      state.pendingPhotos = []; state.removedPhotos = [];
+      try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PHOTO_KEY); localStorage.removeItem(LEGACY_PHOTO_KEY); } catch (e) { /* noop */ }
+      Store.saveSaved(state.data, res.sha);
       Store.saveCache(state.data);
       renderPhotoPreview(); renderList(); renderCatFilter();
-      toast('已保存到 GitHub，网页端刷新后生效');
+      toast('已保存：照片和菜谱一次提交完成，前台刷新即可看到');
     }).catch(function (e) {
       btn.textContent = oldLabel; btn.disabled = false;
-      $('saveTip').textContent = '保存失败：' + e.message;
-      toast('保存失败：' + e.message, 5000);
+      if (!e || e.ok !== undefined) {
+        $('saveTip').textContent = '保存失败：' + (e && e.error ? e.error : '未知错误');
+      } else {
+        $('saveTip').textContent = '保存失败：' + e.message;
+        toast('保存失败：' + e.message, 5500);
+      }
     });
   }
   function reloadFromRepo() {
@@ -396,7 +416,7 @@
     ensureDataShape(json);
     state.data = json; state.current = null;
     state.pendingPhotos = []; state.removedPhotos = []; state.catFilter = '';
-    Store.saveCache(json); localStorage.removeItem(DRAFT_KEY);
+    Store.saveSaved(json, ''); Store.saveCache(json); localStorage.removeItem(DRAFT_KEY);
     renderCategoryOptions(); renderCatFilter(); renderCategoryManager(); renderList(); fillForm();
     toast('已从仓库重新加载');
   }

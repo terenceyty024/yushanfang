@@ -6,6 +6,7 @@
   'use strict';
 
   var CACHE_KEY = 'yushanfang_data_cache_v1';
+  var SAVED_KEY = 'yushanfang_saved_v1'; // 后台保存成功后的最新版本，优先于还在传播的 CDN 副本
   var DATA_URL = 'data/recipes.json';
 
   // 内置兜底数据：仅在 file:// 直接打开、无法 fetch 时用于预览
@@ -96,6 +97,12 @@
     }
     return 'jiachang';
   }
+  function stampOf(data) {
+    var m = data && data.meta ? data.meta : null;
+    var t = m ? (m.savedAt || m.updatedAt) : '';
+    var n = Date.parse(t);
+    return isNaN(n) ? 0 : n;
+  }
 
   function normalize(raw) {
     var src = raw || {};
@@ -147,23 +154,34 @@
     init: function (forceReload) {
       var self = this;
       if (self.data && !forceReload) return Promise.resolve(self.data);
+      var saved = self.getSaved();
       return fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
         })
         .then(function (json) {
-          self.data = normalize(json);
-          self.loadedFrom = 'network';
-          self.saveCache(json);
+          var use = json, from = 'network';
+          // 本地刚保存的版本比线上 CDN 副本新时优先用本地，避免「保存了却看不到」
+          if (saved && saved.data && Array.isArray(saved.data.recipes) && stampOf(saved.data) > stampOf(json)) {
+            use = saved.data; from = 'local';
+          }
+          self.data = normalize(JSON.parse(JSON.stringify(use)));
+          self.loadedFrom = from;
+          self.saveCache(use);
           return self.data;
         })
         .catch(function () {
-          var cached = null;
-          try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
-          if (cached && Array.isArray(cached.recipes)) {
-            self.data = normalize(cached);
-            self.loadedFrom = 'cache';
+          var use = null, from = '';
+          if (saved && saved.data && Array.isArray(saved.data.recipes)) { use = saved.data; from = 'local'; }
+          else {
+            var cached = null;
+            try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+            if (cached && Array.isArray(cached.recipes)) { use = cached; from = 'cache'; }
+          }
+          if (use) {
+            self.data = normalize(JSON.parse(JSON.stringify(use)));
+            self.loadedFrom = from;
           } else {
             self.data = normalize(DEFAULT_DATA);
             self.loadedFrom = 'builtin';
@@ -174,6 +192,19 @@
 
     saveCache: function (data) {
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* 忽略容量超限 */ }
+    },
+    saveSaved: function (data, sha) {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify({
+          data: data, sha: sha || '', time: Date.now()
+        }));
+      } catch (e) { /* 忽略容量超限 */ }
+    },
+    getSaved: function () {
+      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || 'null'); } catch (e) { return null; }
+    },
+    clearSaved: function () {
+      try { localStorage.removeItem(SAVED_KEY); } catch (e) { /* noop */ }
     },
     clearCache: function () {
       try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* noop */ }

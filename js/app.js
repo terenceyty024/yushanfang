@@ -106,16 +106,21 @@
       toast('已保存到本机；同步到其他设备请在管理后台配置 GitHub 连接', 4500);
       return;
     }
+    var latest = null;
     GitHub.getFile('data/recipes.json').then(function (res) {
       if (!res.ok) throw new Error(res.error);
       var json = JSON.parse(res.text);
       var target = (json.recipes || []).filter(function (x) { return x.id === recipeId; })[0];
       if (!target) throw new Error('线上未找到这道菜');
       target.cuisine = cuisineId;
+      json.meta = json.meta || {};
+      json.meta.savedAt = new Date().toISOString();
+      latest = json;
       return GitHub.putTextWithSha('data/recipes.json', JSON.stringify(json, null, 2),
         '修正菜系：' + dishName + ' → ' + cuisineName, res.sha);
     }).then(function (res) {
       if (!res.ok) throw new Error(res.error);
+      Store.saveSaved(latest || Store.data, commitShaOf(res));
       toast('菜系已更新并同步到 GitHub', 3200);
     }).catch(function (e) {
       toast('本机已更新（云端同步失败：' + e.message + '）', 5000);
@@ -135,7 +140,7 @@
     var notice = $('notice');
     if (m.notice) { notice.textContent = m.notice; notice.hidden = false; }
     $('shopOwner').textContent = /^\d+$/.test(String(m.owner || '')) ? '共' + m.owner + '人' : (m.owner || '共2人');
-    var tip = { network: '菜谱来自线上仓库 · ' + (m.updatedAt || ''), cache: '当前显示本地缓存菜谱', builtin: '内置样例菜谱' };
+    var tip = { network: '菜谱来自线上仓库 · ' + (m.updatedAt || ''), local: '当前显示刚保存的最新菜谱', cache: '当前显示本地缓存菜谱', builtin: '内置样例菜谱' };
     $('dataSourceTip').textContent = tip[Store.loadedFrom] || '';
   }
 
@@ -492,6 +497,14 @@
       }));
     } catch (e) { /* 忽略容量超限 */ }
   }
+  function stampOf(data) {
+    var m = data && data.meta ? data.meta : {};
+    var n = Date.parse(m.savedAt || m.updatedAt || '');
+    return isNaN(n) ? 0 : n;
+  }
+  function commitShaOf(res) {
+    return res && res.data && res.data.commit ? res.data.commit.sha : '';
+  }
   function syncSortToGithub(msg) {
     if (typeof GitHub === 'undefined' || !GitHub.isConfigured()) {
       toast(msg + '，已保存在本机（同步到其他设备请在管理后台操作）', 4000);
@@ -499,9 +512,17 @@
     }
     GitHub.getFile('data/recipes.json').then(function (r) {
       if (!r.ok) throw new Error(r.error);
+      var online = null;
+      try { online = JSON.parse(r.text); } catch (e) { online = null; }
+      if (online && stampOf(online) > stampOf(Store.data)) {
+        throw new Error('线上有更新版本，已保留本机顺序，请刷新后再同步');
+      }
+      Store.data.meta = Store.data.meta || {};
+      Store.data.meta.savedAt = new Date().toISOString();
       return GitHub.putTextWithSha('data/recipes.json', JSON.stringify(Store.data, null, 2), '调整分类与菜品顺序', r.sha);
     }).then(function (res) {
       if (!res.ok) throw new Error(res.error);
+      Store.saveSaved(Store.data, commitShaOf(res));
       toast(msg + '，已同步到 GitHub', 3000);
     }).catch(function (e) {
       toast(msg + '，本机已保存（同步失败：' + e.message + '）', 4500);
